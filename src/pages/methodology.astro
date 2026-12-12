@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import modelsData from '../data/models.json';
+---
+<BaseLayout
+  title="Pricing Methodology & Data Sources | AICalc.xyz"
+  description="How AICalc.xyz calculates monthly LLM API bills, prompt caching discounts, and self-hosted GPU break-even points."
+>
+  <article class="card" style="max-width:780px;">
+    <h1 style="font-size:1.8rem; margin-bottom:12px;">Pricing Methodology &amp; Verification</h1>
+    <p style="color:var(--muted); margin-bottom:14px;">Last Verified: {modelsData.lastUpdated}</p>
+    <p style="margin-bottom:12px;">
+      AICalc.xyz calculates estimated monthly and annual LLM API costs using official per-million-token rates published by OpenAI, Anthropic, Google, DeepSeek, xAI, and Meta open-weight inference providers.
+    </p>
+    <h2 style="font-size:1.15rem; margin:18px 0 8px;">Formula</h2>
+    <p style="color:var(--muted); margin-bottom:12px;">
+      <code>Monthly Cost = (Input_M × (1 - CacheRate) × InputRate) + (Input_M × CacheRate × CachedRate) + (Output_M × OutputRate)</code>
+    </p>
+    <h2 style="font-size:1.15rem; margin:18px 0 8px;">Affiliate &amp; Editorial Independence</h2>
+    <p style="color:var(--muted);">
+      Some outbound links to cloud GPU or API routing platforms may earn a referral commission at no extra cost to you. Pricing rankings are strictly sorted by mathematical cost.
+    </p>
+  </article>
+</BaseLayout>

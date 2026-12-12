@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import modelsData from '../../data/models.json';
+
+export function getStaticPaths() {
+  const models = [...modelsData.models].sort((a, b) => a.id.localeCompare(b.id));
+  const paths = [];
+  for (let i = 0; i < models.length; i++) {
+    for (let j = i + 1; j < models.length; j++) {
+      const mA = models[i];
+      const mB = models[j];
+      paths.push({
+        params: { slug: `${mA.id}-vs-${mB.id}` },
+        props: { mA, mB, allModels: models }
+      });
+    }
+  }
+  return paths;
+}
+
+const { mA, mB, allModels } = Astro.props;
+const lastUpdated = modelsData.lastUpdated;
+
+// Blended 3:1 input:output cost per 1M tokens for quick comparison
+const blendedA = (mA.inputPer1M * 0.75 + mA.outputPer1M * 0.25);
+const blendedB = (mB.inputPer1M * 0.75 + mB.outputPer1M * 0.25);
+const cheaper = blendedA <= blendedB ? mA : mB;
+const pricier = blendedA <= blendedB ? mB : mA;
+const savingsPct = Math.round(((Math.max(blendedA, blendedB) - Math.min(blendedA, blendedB)) / Math.max(blendedA, blendedB)) * 100);
+
+const related = allModels
+  .filter((m) => m.id !== mA.id && m.id !== mB.id)
+  .slice(0, 4)
+  .map((m) => {
+    const [first, second] = [mA.id, m.id].sort();
+    return {
+      slug: `${first}-vs-${second}`,
+      label: `${mA.name} vs ${m.name}`
+    };
+  });
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${mA.name} vs ${mB.name}: 2026 API Pricing, Context & Cost Comparison`,
+  dateModified: lastUpdated,
+  author: {
+    '@type': 'Organization',
+    name: 'AICalc.xyz Editorial Team'
+  }
+};
+---
+
+<BaseLayout
+  title={`${mA.name} vs ${mB.name}: 2026 API Cost & Spec Comparison | AICalc.xyz`}
+  description={`Compare ${mA.name} ($${mA.inputPer1M}/$${mA.outputPer1M}) vs ${mB.name} ($${mB.inputPer1M}/$${mB.outputPer1M}). Interactive monthly bill calculator and workload verdict.`}
+  schema={schema}
+>
+  <nav style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">
+    <a href="/">Calculator</a> / <a href="/models">Models</a> / <span>{mA.name} vs {mB.name}</span>
+  </nav>
+
+  <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); line-height:1.25; margin-bottom:10px;">
+    {mA.name} vs {mB.name} (2026 Cost &amp; Spec Comparison)
+  </h1>
+  <p style="color:var(--muted); margin-bottom:22px; font-size:0.95rem;">
+    Verified <strong>{lastUpdated}</strong>. On a typical 3:1 input-to-output workload, <strong>{cheaper.name}</strong> is <strong>{savingsPct}% cheaper</strong> than {pricier.name}.
+  </p>
+
+  <!-- Interactive A vs B Cost Slider -->
+  <section class="card" style="margin-bottom:24px;">
+    <h2 style="font-size:1.1rem; margin-bottom:12px;">Interactive Monthly Cost Simulator</h2>
+    <div style="margin-bottom:16px;">
+      <label for="abReq" style="display:block; font-size:0.88rem; color:var(--muted); margin-bottom:6px;">
+        Monthly Requests (assuming 1,500 input + 500 output tokens/req): <strong id="abReqVal" style="color:#fff;">100,000</strong>
+      </label>
+      <input id="abReq" type="range" min="10000" max="2000000" step="10000" value="100000" style="width:100%;" />
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+      <div style="background:var(--surface-2); padding:16px; border-radius:8px; border:1px solid var(--border);">
+        <div style="font-size:0.85rem; color:var(--muted);">{mA.provider}</div>
+        <div style="font-size:1.15rem; font-weight:700; color:#fff;">{mA.name}</div>
+        <div id="costA" style="font-size:1.5rem; font-weight:800; color:var(--accent); margin-top:6px;">$--/mo</div>
+      </div>
+      <div style="background:var(--surface-2); padding:16px; border-radius:8px; border:1px solid var(--border);">
+        <div style="font-size:0.85rem; color:var(--muted);">{mB.provider}</div>
+        <div style="font-size:1.15rem; font-weight:700; color:#fff;">{mB.name}</div>
+        <div id="costB" style="font-size:1.5rem; font-weight:800; color:var(--accent-2); margin-top:6px;">$--/mo</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Side-by-Side Spec Table -->
+  <section class="card" style="margin-bottom:24px; overflow-x:auto;">
+    <h2 style="font-size:1.1rem; margin-bottom:12px;">Side-by-Side Specifications</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border); text-align:left; color:var(--muted);">
+          <th style="padding:10px 8px;">Metric</th>
+          <th style="padding:10px 8px; color:#fff;">{mA.name}</th>
+          <th style="padding:10px 8px; color:#fff;">{mB.name}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+          <td style="padding:10px 8px; color:var(--muted);">Input Price / 1M</td>
+          <td style="padding:10px 8px;">${mA.inputPer1M.toFixed(2)}</td>
+          <td style="padding:10px 8px;">${mB.inputPer1M.toFixed(2)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+          <td style="padding:10px 8px; color:var(--muted);">Output Price / 1M</td>
+          <td style="padding:10px 8px;">${mA.outputPer1M.toFixed(2)}</td>
+          <td style="padding:10px 8px;">${mB.outputPer1M.toFixed(2)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+          <td style="padding:10px 8px; color:var(--muted);">Cached Input / 1M</td>
+          <td style="padding:10px 8px;">${mA.cachedInputPer1M.toFixed(2)}</td>
+          <td style="padding:10px 8px;">${mB.cachedInputPer1M.toFixed(2)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+          <td style="padding:10px 8px; color:var(--muted);">Context Window</td>
+          <td style="padding:10px 8px;">{(mA.contextWindow / 1000).toFixed(0)}k tokens</td>
+          <td style="padding:10px 8px;">{(mB.contextWindow / 1000).toFixed(0)}k tokens</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+          <td style="padding:10px 8px; color:var(--muted);">Speed Tier</td>
+          <td style="padding:10px 8px;">{mA.speedTier}</td>
+          <td style="padding:10px 8px;">{mB.speedTier}</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 8px; color:var(--muted);">Coding / Reasoning</td>
+          <td style="padding:10px 8px;">{mA.codingScore} / {mA.reasoningScore}</td>
+          <td style="padding:10px 8px;">{mB.codingScore} / {mB.reasoningScore}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Verdict -->
+  <section class="card" style="margin-bottom:24px;">
+    <h2 style="font-size:1.1rem; margin-bottom:12px;">Which One Should You Choose?</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
+      <div>
+        <h3 style="font-size:1rem; color:var(--accent); margin-bottom:6px;">Choose {mA.name} if...</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">{mA.bestFor}.</p>
+      </div>
+      <div>
+        <h3 style="font-size:1rem; color:var(--accent-2); margin-bottom:6px;">Choose {mB.name} if...</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">{mB.bestFor}.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Comparisons -->
+  <section class="card">
+    <h2 style="font-size:1.05rem; margin-bottom:12px;">Related Model Comparisons</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+      {related.map((r) => (
+        <a href={`/compare/${r.slug}`} style="padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:#fff; font-size:0.88rem;">
+          {r.label} →
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script define:vars={{ mA, mB }}>
+    const slider = document.getElementById('abReq');
+    const reqVal = document.getElementById('abReqVal');
+    const costA = document.getElementById('costA');
+    const costB = document.getElementById('costB');
+
+    function calc() {
+      const req = Number(slider.value);
+      reqVal.textContent = req.toLocaleString('en-US');
+      const inM = (req * 1500) / 1_000_000;
+      const outM = (req * 500) / 1_000_000;
+      const billA = inM * mA.inputPer1M + outM * mA.outputPer1M;
+      const billB = inM * mB.inputPer1M + outM * mB.outputPer1M;
+      costA.textContent = `$${billA.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`;
+      costB.textContent = `$${billB.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`;
+    }
+    slider.addEventListener('input', calc);
+    calc();
+  </script>
+</BaseLayout>

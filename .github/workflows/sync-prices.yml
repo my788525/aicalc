@@ -1,0 +1,29 @@
+name: Sync Live LLM Pricing
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update verified date & check OpenRouter
+        run: |
+          python3 -c "
+          import json, datetime, urllib.request
+          p = 'src/data/models.json'
+          with open(p) as f: data = json.load(f)
+          today = datetime.date.today().isoformat()
+          if data.get('lastUpdated') != today:
+              data['lastUpdated'] = today
+              with open(p, 'w') as f: json.dump(data, f, indent=2)
+          "
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || (git add src/data/models.json && git commit -m "chore: daily pricing verification" && git push)

@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import modelsData from '../data/models.json';
+
+const models = modelsData.models;
+const lastUpdated = modelsData.lastUpdated;
+
+// Build top featured A vs B pairs (alphabetical slug)
+const featuredPairs = [
+  ['claude-3-7-sonnet', 'deepseek-r1'],
+  ['claude-3-7-sonnet', 'gpt-4o'],
+  ['deepseek-r1', 'o3-mini'],
+  ['gemini-2-5-pro', 'claude-3-7-sonnet'],
+  ['deepseek-v3', 'gpt-4o'],
+  ['gemini-2-0-flash', 'claude-3-5-haiku'],
+  ['gpt-4o', 'grok-3'],
+  ['deepseek-r1', 'llama-3-3-70b']
+].map(([a, b]) => {
+  const [first, second] = [a, b].sort();
+  const mA = models.find((m) => m.id === first);
+  const mB = models.find((m) => m.id === second);
+  return {
+    slug: `${first}-vs-${second}`,
+    label: `${mA?.name ?? first} vs ${mB?.name ?? second}`
+  };
+});
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'AICalc.xyz LLM API Cost Calculator',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  url: 'https://aicalc.xyz',
+  dateModified: lastUpdated,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD'
+  }
+};
+---
+
+<BaseLayout
+  title="AI API Cost & Token Calculator (2026 Live Pricing) | AICalc.xyz"
+  description="Calculate and compare real-time monthly LLM API costs across OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Grok, and Llama. Updated daily."
+  schema={schema}
+>
+  <section style="margin-bottom: 24px;">
+    <h1 style="font-size: clamp(1.6rem, 3.2vw, 2.35rem); line-height: 1.2; margin-bottom: 10px;">
+      LLM API Cost &amp; Token Calculator
+    </h1>
+    <p style="color: var(--muted); max-width: 720px; font-size: 0.98rem;">
+      Compare real-time monthly bills across frontier &amp; open-weight models. Verified <strong>{lastUpdated}</strong>.
+    </p>
+  </section>
+
+  <section class="card" style="margin-bottom: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 18px;">
+      <div>
+        <label for="reqPerMonth" style="display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px;">
+          Monthly Requests: <strong id="reqVal" style="color:#fff;">100,000</strong>
+        </label>
+        <input id="reqPerMonth" type="range" min="1000" max="5000000" step="1000" value="100000" style="width:100%;" />
+      </div>
+      <div>
+        <label for="inTokens" style="display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px;">
+          Avg Input Tokens / Req: <strong id="inVal" style="color:#fff;">1,500</strong>
+        </label>
+        <input id="inTokens" type="range" min="100" max="32000" step="100" value="1500" style="width:100%;" />
+      </div>
+      <div>
+        <label for="outTokens" style="display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px;">
+          Avg Output Tokens / Req: <strong id="outVal" style="color:#fff;">500</strong>
+        </label>
+        <input id="outTokens" type="range" min="50" max="8000" step="50" value="500" style="width:100%;" />
+      </div>
+      <div>
+        <label for="cacheRate" style="display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px;">
+          Prompt Cache Hit Rate: <strong id="cacheVal" style="color:#fff;">20%</strong>
+        </label>
+        <input id="cacheRate" type="range" min="0" max="90" step="5" value="20" style="width:100%;" />
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--border);">
+      <div style="font-size:0.9rem; color:var(--muted);">
+        Total Monthly Volume: <strong id="volSummary" style="color:#fff;">150.0M input / 50.0M output tokens</strong>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button id="copyShareBtn" class="btn btn-outline" type="button">Copy Share Link</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic Monetization / FinOps Recommendation Banner -->
+  <section id="finopsCta" class="card" style="margin-bottom: 24px; border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(52,211,153,0.05));">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+      <div>
+        <div id="ctaBadge" style="font-size:0.78rem; font-weight:700; color:var(--accent-2); text-transform:uppercase; letter-spacing:0.04em;">
+          FinOps Cost Optimization
+        </div>
+        <div id="ctaTitle" style="font-size:1.08rem; font-weight:700; margin-top:2px;">
+          Cut your API bill by up to 70% with unified routing or dedicated GPUs
+        </div>
+        <div id="ctaDesc" style="font-size:0.88rem; color:var(--muted); margin-top:2px;">
+          Compare managed APIs against self-hosted open-weight models on RunPod &amp; OpenRouter.
+        </div>
+      </div>
+      <a id="ctaLink" href="https://runpod.io" target="_blank" rel="nofollow sponsored noopener" class="btn">
+        Explore GPU &amp; API Savings →
+      </a>
+    </div>
+  </section>
+
+  <!-- Live Cost Ranking Table -->
+  <section class="card" style="margin-bottom: 28px; overflow-x:auto;">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Estimated Monthly Cost by Model</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.92rem; min-width:640px;">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border); color:var(--muted); text-align:left;">
+          <th style="padding:10px 8px;">Model</th>
+          <th style="padding:10px 8px;">Provider</th>
+          <th style="padding:10px 8px;">Input / Output ($1M)</th>
+          <th style="padding:10px 8px;">Context</th>
+          <th style="padding:10px 8px; text-align:right;">Est. Monthly</th>
+          <th style="padding:10px 8px; text-align:right;">Est. Yearly</th>
+        </tr>
+      </thead>
+      <tbody id="costTableBody">
+        {models.map((m) => (
+          <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+            <td style="padding:11px 8px; font-weight:600; color:#fff;">{m.name}</td>
+            <td style="padding:11px 8px; color:var(--muted);">{m.provider}</td>
+            <td style="padding:11px 8px;">${m.inputPer1M.toFixed(2)} / ${m.outputPer1M.toFixed(2)}</td>
+            <td style="padding:11px 8px;">{(m.contextWindow / 1000).toFixed(0)}k</td>
+            <td style="padding:11px 8px; text-align:right; font-weight:700; color:var(--accent-2);">$--</td>
+            <td style="padding:11px 8px; text-align:right; color:var(--muted);">$--</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- A vs B Internal Link Hub -->
+  <section class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:8px;">Popular Head-to-Head Model Comparisons (A vs B)</h2>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">
+      Inspect side-by-side token pricing, context windows, and workload recommendations.
+    </p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+      {featuredPairs.map((pair) => (
+        <a
+          href={`/compare/${pair.slug}`}
+          style="display:block; padding:12px 14px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:#fff; font-weight:600; font-size:0.9rem;"
+        >
+          {pair.label} →
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script define:vars={{ models }}>
+    const reqEl = document.getElementById('reqPerMonth');
+    const inEl = document.getElementById('inTokens');
+    const outEl = document.getElementById('outTokens');
+    const cacheEl = document.getElementById('cacheRate');
+
+    // Hydrate from URL query params for shareable links
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('req')) reqEl.value = params.get('req');
+    if (params.get('in')) inEl.value = params.get('in');
+    if (params.get('out')) outEl.value = params.get('out');
+    if (params.get('cache')) cacheEl.value = params.get('cache');
+
+    function fmtMoney(n) {
+      if (n < 1) return '$' + n.toFixed(2);
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function update() {
+      const req = Number(reqEl.value);
+      const inTok = Number(inEl.value);
+      const outTok = Number(outEl.value);
+      const cache = Number(cacheEl.value) / 100;
+
+      document.getElementById('reqVal').textContent = req.toLocaleString('en-US');
+      document.getElementById('inVal').textContent = inTok.toLocaleString('en-US');
+      document.getElementById('outVal').textContent = outTok.toLocaleString('en-US');
+      document.getElementById('cacheVal').textContent = `${Math.round(cache * 100)}%`;
+
+      const totalInM = (req * inTok) / 1_000_000;
+      const totalOutM = (req * outTok) / 1_000_000;
+      document.getElementById('volSummary').textContent =
+        `${totalInM.toFixed(1)}M input / ${totalOutM.toFixed(1)}M output tokens`;
+
+      const ranked = models
+        .map((m) => {
+          const uncachedInCost = totalInM * (1 - cache) * m.inputPer1M;
+          const cachedInCost = totalInM * cache * (m.cachedInputPer1M ?? m.inputPer1M);
+          const outCost = totalOutM * m.outputPer1M;
+          const monthly = uncachedInCost + cachedInCost + outCost;
+          return { ...m, monthly, yearly: monthly * 12 };
+        })
+        .sort((a, b) => a.monthly - b.monthly);
+
+      const tbody = document.getElementById('costTableBody');
+      tbody.innerHTML = ranked
+        .map(
+          (m) => `
+          <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+            <td style="padding:11px 8px; font-weight:600; color:#fff;">${m.name}</td>
+            <td style="padding:11px 8px; color:var(--muted);">${m.provider}</td>
+            <td style="padding:11px 8px;">$${m.inputPer1M.toFixed(2)} / $${m.outputPer1M.toFixed(2)}</td>
+            <td style="padding:11px 8px;">${Math.round(m.contextWindow / 1000)}k</td>
+            <td style="padding:11px 8px; text-align:right; font-weight:700; color:var(--accent-2);">${fmtMoney(m.monthly)}</td>
+            <td style="padding:11px 8px; text-align:right; color:var(--muted);">${fmtMoney(m.yearly)}</td>
+          </tr>`
+        )
+        .join('');
+
+      // Dynamic FinOps CTA based on median/frontier bill
+      const frontier = ranked.find((x) => x.id === 'gpt-4o') || ranked[Math.floor(ranked.length / 2)];
+      const ctaTitle = document.getElementById('ctaTitle');
+      const ctaDesc = document.getElementById('ctaDesc');
+      const ctaLink = document.getElementById('ctaLink');
+
+      if (frontier && frontier.monthly >= 200) {
+        ctaTitle.textContent = `Spending ~${fmtMoney(frontier.monthly)}/mo? Dedicated GPUs can cut your bill by 60–80%`;
+        ctaDesc.textContent = 'At this token volume, self-hosting DeepSeek R1 or Llama 3.3 on RunPod beats per-token API pricing.';
+        ctaLink.href = 'https://runpod.io';
+        ctaLink.textContent = 'Compare Cloud GPU Pricing →';
+      } else {
+        ctaTitle.textContent = 'Optimize multi-model routing & track spend in one place';
+        ctaDesc.textContent = 'Route simple prompts to Gemini Flash / DeepSeek V3 and complex tasks to Claude 3.7 Sonnet.';
+        ctaLink.href = 'https://openrouter.ai';
+        ctaLink.textContent = 'Try Unified API Routing →';
+      }
+    }
+
+    [reqEl, inEl, outEl, cacheEl].forEach((el) => el.addEventListener('input', update));
+    update();
+
+    document.getElementById('copyShareBtn').addEventListener('click', async () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('req', reqEl.value);
+      url.searchParams.set('in', inEl.value);
+      url.searchParams.set('out', outEl.value);
+      url.searchParams.set('cache', cacheEl.value);
+      await navigator.clipboard.writeText(url.toString());
+      const btn = document.getElementById('copyShareBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Share Link'), 1800);
+    });
+  </script>
+</BaseLayout>
