@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Self-Hosted GPU vs Cloud API: 2026 Break-Even Analysis',
+  datePublished: '2026-12-12',
+  dateModified: '2026-12-12',
+  author: { '@type': 'Organization', name: 'AICalc.xyz Editorial Team' },
+  publisher: { '@type': 'Organization', name: 'AICalc.xyz', url: 'https://aicalc.xyz' }
+};
+---
+
+<BaseLayout
+  title="Self-Hosted GPU vs Cloud API: 2026 Break-Even Analysis | AICalc.xyz"
+  description="Exact math comparing per-token cloud APIs against renting dedicated H100/A100 GPUs on RunPod for open-weights models like DeepSeek R1 and Llama."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <article class="card">
+    <p style="font-size:0.82rem; color:var(--accent-2); font-weight:700; margin-bottom:6px;">
+      UPDATED: DEC 12, 2026 • LAST FACT-CHECKED: DEC 12, 2026
+    </p>
+    <h1 style="font-size:clamp(1.55rem, 3vw, 2.2rem); line-height:1.25; margin:0 0 12px;">
+      Self-Hosted GPU vs Cloud API: 2026 Break-Even Analysis
+    </h1>
+    <p style="color:var(--muted); font-size:0.95rem; line-height:1.65; margin-bottom:16px;">
+      Once your monthly API bill crosses <strong>$200–$500/month</strong>, teams often ask whether renting a dedicated GPU is cheaper.
+      Plug your monthly token volume into the <a href="/" style="color:var(--accent);">AICalc.xyz calculator</a> and compare against
+      <a href="/guides/llm-api-pricing-comparison-2026" style="color:var(--accent);">2026 API pricing benchmarks</a>.
+    </p>
+
+    <h2 style="font-size:1.2rem; margin:20px 0 10px;">1. The Break-Even Formula</h2>
+    <p style="color:var(--muted); font-size:0.93rem; line-height:1.65;">
+      A single 80GB A100/H100 node running vLLM or SGLang with continuous batching sustains ~1,500–3,000 output tokens/sec under steady load (~$1.50–$2.50/hr on cloud GPU marketplaces like RunPod, or ~$1,100–$1,800/mo 24/7).
+      If your API spend is under $200/mo, per-token APIs win on zero idle cost. Above $500–$1,000/mo of steady traffic, dedicated GPUs cut unit cost by 60%–80%.
+    </p>
+
+    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin:20px 0;">
+      <strong>Spending &gt;$200/mo on Open-Weights Models?</strong> Compare dedicated GPU pods on
+      <a href="https://runpod.io" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">RunPod</a> to see if self-hosting beats your current API bill.
+    </div>
+
+    <div style="font-size:0.84rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px;">
+      <strong>Official Sources:</strong>
+      <a href="https://www.runpod.io/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">RunPod GPU Pricing</a> ·
+      <a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">OpenAI API Pricing</a> ·
+      <a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Anthropic Pricing</a> ·
+      <a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">DeepSeek Pricing</a>
+    </div>
+  </article>
+</BaseLayout>

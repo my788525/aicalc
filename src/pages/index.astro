@@ -160,6 +160,93 @@ const schema = {
     </div>
   </section>
 
+  <!-- Deep Calculator Companion Guide (4+ Official Sources) -->
+  <section class="card" style="margin-top:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h2 style="font-size:1.2rem; margin:0;">How to Cut LLM API Bills by 50%–90% in 2026</h2>
+      <span style="font-size:0.8rem; color:var(--muted);">Updated: Dec 12, 2026 • Fact-Checked</span>
+    </div>
+    <p style="color:var(--muted); font-size:0.94rem; line-height:1.65; margin-bottom:14px;">
+      Raw per-million-token list prices rarely reflect what production AI teams actually pay. Across OpenAI, Anthropic, Google Gemini, and DeepSeek,
+      <strong>Prompt Caching</strong>, <strong>Batch APIs</strong>, and <strong>Off-Peak routing</strong> can reduce monthly spend by up to 90% without changing model quality.
+    </p>
+
+    <div style="overflow-x:auto; margin-bottom:18px;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border); text-align:left; color:var(--muted);">
+            <th style="padding:10px 8px;">Provider</th>
+            <th style="padding:10px 8px;">Cache Read Discount</th>
+            <th style="padding:10px 8px;">Cache Write Multiplier</th>
+            <th style="padding:10px 8px;">Batch API Discount</th>
+            <th style="padding:10px 8px;">Key 2026 Gotcha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+            <td style="padding:10px 8px; font-weight:600; color:#fff;">OpenAI</td>
+            <td style="padding:10px 8px; color:var(--accent-2);">90% off (0.1×)</td>
+            <td style="padding:10px 8px;">1.25× (30m) / 2.5× (12h)</td>
+            <td style="padding:10px 8px;">50% off (24h async)</td>
+            <td style="padding:10px 8px; color:var(--muted);">Prompts &gt;272K tokens trigger 2× input tier</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+            <td style="padding:10px 8px; font-weight:600; color:#fff;">Anthropic Claude</td>
+            <td style="padding:10px 8px; color:var(--accent-2);">90%–97.5% off</td>
+            <td style="padding:10px 8px;">1.25× (5m) / 2× (1h)</td>
+            <td style="padding:10px 8px;">50% off (stacks w/ cache)</td>
+            <td style="padding:10px 8px; color:var(--muted);">Cache TTL expires fast if traffic is bursty</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
+            <td style="padding:10px 8px; font-weight:600; color:#fff;">Google Gemini</td>
+            <td style="padding:10px 8px; color:var(--accent-2);">Up to 95% off (0.05×)</td>
+            <td style="padding:10px 8px;">1.25× + hourly storage</td>
+            <td style="padding:10px 8px;">50% off</td>
+            <td style="padding:10px 8px; color:var(--muted);">Hidden thinking tokens bill as output</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 8px; font-weight:600; color:#fff;">DeepSeek</td>
+            <td style="padding:10px 8px; color:var(--accent-2);">Up to 98% off (auto)</td>
+            <td style="padding:10px 8px;">$0 (automatic)</td>
+            <td style="padding:10px 8px;">50% off (Off-Peak UTC)</td>
+            <td style="padding:10px 8px; color:var(--muted);">Peak hours (01–04, 06–10 UTC) cost 2×</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:18px;">
+      <h3 style="font-size:1rem; margin:0 0 8px;">Worked Example: 10M Input + 2M Output Tokens / Month</h3>
+      <p style="color:var(--muted); font-size:0.9rem; line-height:1.6; margin:0;">
+        For a typical RAG agent with an 80% static system prompt + retrieved context:
+        <br />• <strong>Uncached Standard Rate</strong> (at $2.00/1M in, $10.00/1M out): <code>(10 × $2) + (2 × $10) = $40.00/mo</code>
+        <br />• <strong>With 80% Prompt Caching</strong> (0.1× cached input): <code>(2 × $2) + (8 × $0.20) + (2 × $10) = $25.60/mo</code> (<strong>36% saved</strong>)
+        <br />• <strong>With Caching + 50% Batch API</strong> (async evals/summaries): <code>$12.80/mo</code> (<strong>68% saved</strong>)
+      </p>
+    </div>
+
+    <h3 style="font-size:1rem; margin:0 0 10px;">Deep-Dive FinOps Guides</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; margin-bottom:16px;">
+      <a href="/guides/llm-api-pricing-comparison-2026" style="display:block; padding:12px 14px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:#fff; font-weight:600; font-size:0.9rem;">
+        2026 LLM API Pricing Comparison →
+      </a>
+      <a href="/guides/prompt-caching-batch-api-savings" style="display:block; padding:12px 14px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:#fff; font-weight:600; font-size:0.9rem;">
+        Prompt Caching &amp; Batch API Playbook →
+      </a>
+      <a href="/guides/self-hosted-gpu-vs-cloud-api-breakeven" style="display:block; padding:12px 14px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:#fff; font-weight:600; font-size:0.9rem;">
+        Self-Hosted GPU vs Cloud API Break-Even →
+      </a>
+    </div>
+
+    <div style="font-size:0.82rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px;">
+      <strong>Primary Official Sources:</strong>
+      <a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">OpenAI API Pricing</a> ·
+      <a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Anthropic Claude Pricing</a> ·
+      <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Google Gemini API Pricing</a> ·
+      <a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">DeepSeek API Pricing</a>
+    </div>
+  </section>
+
   <script define:vars={{ models }}>
     const reqEl = document.getElementById('reqPerMonth');
     const inEl = document.getElementById('inTokens');

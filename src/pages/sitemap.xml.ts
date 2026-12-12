@@ -4,7 +4,17 @@ import modelsData from '../data/models.json';
 export const GET: APIRoute = () => {
   const base = 'https://aicalc.xyz';
   const lastmod = modelsData.lastUpdated;
-  const staticPaths = ['/', '/models', '/methodology', '/about', '/privacy'];
+  const staticPaths = [
+    '/',
+    '/models',
+    '/guides',
+    '/guides/llm-api-pricing-comparison-2026',
+    '/guides/prompt-caching-batch-api-savings',
+    '/guides/self-hosted-gpu-vs-cloud-api-breakeven',
+    '/methodology',
+    '/about',
+    '/privacy'
+  ];
 
   const models = [...modelsData.models].sort((a, b) => a.id.localeCompare(b.id));
   const comparePaths: string[] = [];
