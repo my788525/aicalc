@@ -1,0 +1,268 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Local LLM VRAM Calculator',
+  url: 'https://aicalc.xyz/vram-calculator',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  description: 'Calculate exact GPU VRAM requirements for Llama 3.3 70B, DeepSeek R1 70B/671B, Qwen 2.5 32B, and custom LLMs including weights, KV cache, and CUDA overhead.'
+};
+---
+
+<BaseLayout
+  title="LLM VRAM Calculator (2026): GPU & Mac Studio Sizing | AICalc.xyz"
+  description="Calculate exact VRAM for Llama 3.3 70B, DeepSeek R1, Qwen 2.5, and custom models. Includes FP16/Q8/Q4/IQ2 quantization, KV cache, and RTX 4090/5090/H100 compatibility."
+  schema={schema}
+>
+  <div class="calc-header">
+    <div>
+      <h1>Local Deployment VRAM Calculator</h1>
+      <p class="subtitle">Model weights + KV Cache + CUDA overhead, with RTX 4090 / 5090 / Mac Studio / H100 traffic lights.</p>
+    </div>
+    <button id="share-btn" class="share-btn" type="button">Copy Shareable Link</button>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel">
+      <div class="field-group">
+        <label class="field-label" for="model-preset">1. Select Open-Source Model</label>
+        <select id="model-preset" class="select-input">
+          <option value="70|80|8|128">Llama 3.3 70B (80 layers, GQA 8 KV heads)</option>
+          <option value="70|80|8|128">DeepSeek R1 Distill 70B</option>
+          <option value="671|61|1|128">DeepSeek R1 671B (MoE)</option>
+          <option value="32|64|8|128">Qwen 2.5 32B</option>
+          <option value="8|32|8|128">Llama 3.1 8B</option>
+          <option value="7|32|8|128">Mistral 7B v0.3</option>
+          <option value="custom">Custom Parameter Size (Billion)</option>
+        </select>
+      </div>
+
+      <div class="field-group" id="custom-params-box" style="display:none;">
+        <label for="custom-b">Custom Parameters (Billion): <strong id="custom-b-val">14</strong>B</label>
+        <input type="range" id="custom-b" min="1" max="700" step="1" value="14" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="quant-select">2. Quantization Precision</label>
+        <select id="quant-select" class="select-input">
+          <option value="16">FP16 (16-bit) — Full precision</option>
+          <option value="8">Q8_0 (8-bit) — Near-lossless</option>
+          <option value="4" selected>Q4_K_M (4-bit) — Best local balance</option>
+          <option value="2.2">IQ2_XS (2-bit) — Ultra-compressed</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="ctx-len">3. Context Window: <strong id="ctx-len-val">8,192</strong> tokens</label>
+        <input type="range" id="ctx-len" min="4096" max="131072" step="4096" value="8192" />
+        <div class="preset-row">
+          <button type="button" class="ctx-btn" data-ctx="4096">4K</button>
+          <button type="button" class="ctx-btn" data-ctx="8192">8K</button>
+          <button type="button" class="ctx-btn" data-ctx="32768">32K</button>
+          <button type="button" class="ctx-btn" data-ctx="131072">128K</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="batch-size">4. Concurrency (Batch Size): <strong id="batch-size-val">1</strong></label>
+        <input type="range" id="batch-size" min="1" max="32" step="1" value="1" />
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Required VRAM</span>
+          <strong class="kpi-value" id="total-vram">0.0 GB</strong>
+          <span class="kpi-sub" id="vram-breakdown">Weights: 0 GB · KV: 0 GB · Overhead: 1.5 GB</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Recommended Tier</span>
+          <strong class="kpi-value" id="tier-label" style="font-size:1.2rem;">—</strong>
+          <span class="kpi-sub" id="tier-sub">Includes 5% quantization metadata</span>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>VRAM Breakdown (Weights vs KV Cache vs CUDA Overhead)</h3>
+        <div class="stacked-track">
+          <div id="seg-weights" class="seg weights" title="Weights"></div>
+          <div id="seg-kv" class="seg kv" title="KV Cache"></div>
+          <div id="seg-sys" class="seg sys" title="System Overhead"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot weights"></i> Weights (<span id="leg-w">0</span> GB)</span>
+          <span><i class="dot kv"></i> KV Cache (<span id="leg-kv">0</span> GB)</span>
+          <span><i class="dot sys"></i> CUDA Overhead (<span id="leg-sys">1.5</span> GB)</span>
+        </div>
+      </div>
+
+      <h3 style="margin: 18px 0 10px; font-size: 1rem;">Hardware Compatibility</h3>
+      <div id="hw-list" class="hw-grid"></div>
+
+      <div id="vram-cta" class="cta-box"></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const gpus = [
+    { name: 'RTX 4090 (24 GB)', vram: 24 },
+    { name: 'RTX 5090 (32 GB)', vram: 32 },
+    { name: 'Mac Studio (64 GB)', vram: 64 },
+    { name: 'H100 (80 GB)', vram: 80 },
+    { name: 'Mac Studio (128 GB)', vram: 128 }
+  ];
+
+  const preset = document.getElementById('model-preset');
+  const customBox = document.getElementById('custom-params-box');
+  const customB = document.getElementById('custom-b');
+  const quant = document.getElementById('quant-select');
+  const ctx = document.getElementById('ctx-len');
+  const batch = document.getElementById('batch-size');
+  const shareBtn = document.getElementById('share-btn');
+
+  function loadQuery() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has('q')) quant.value = p.get('q');
+    if (p.has('ctx')) ctx.value = p.get('ctx');
+    if (p.has('b')) batch.value = p.get('b');
+    if (p.has('cb')) {
+      preset.value = 'custom';
+      customB.value = p.get('cb');
+    }
+  }
+
+  function calc() {
+    const isCustom = preset.value === 'custom';
+    customBox.style.display = isCustom ? 'block' : 'none';
+    document.getElementById('custom-b-val').textContent = customB.value;
+    document.getElementById('ctx-len-val').textContent = Number(ctx.value).toLocaleString();
+    document.getElementById('batch-size-val').textContent = batch.value;
+
+    let paramsB = Number(customB.value);
+    let layers = Math.max(24, Math.round(paramsB * 1.1));
+    let kvHeads = 8;
+    let headDim = 128;
+
+    if (!isCustom) {
+      const [p, l, k, d] = preset.value.split('|').map(Number);
+      paramsB = p;
+      layers = l;
+      kvHeads = k;
+      headDim = d;
+    }
+
+    const bits = Number(quant.value);
+    const weightsGB = paramsB * (bits / 8) * 1.05;
+    const ctxLen = Number(ctx.value);
+    const batchN = Number(batch.value);
+    const kvBytes = 2 * layers * kvHeads * headDim * ctxLen * batchN * 2;
+    const kvGB = kvBytes / 1e9;
+    const sysGB = 1.5;
+    const totalGB = weightsGB + kvGB + sysGB;
+
+    document.getElementById('total-vram').textContent = totalGB.toFixed(1) + ' GB';
+    document.getElementById('vram-breakdown').textContent = `Weights: ${weightsGB.toFixed(1)} GB · KV: ${kvGB.toFixed(1)} GB · Overhead: ${sysGB.toFixed(1)} GB`;
+    document.getElementById('leg-w').textContent = weightsGB.toFixed(1);
+    document.getElementById('leg-kv').textContent = kvGB.toFixed(1);
+    document.getElementById('leg-sys').textContent = sysGB.toFixed(1);
+
+    document.getElementById('seg-weights').style.width = ((weightsGB / totalGB) * 100) + '%';
+    document.getElementById('seg-kv').style.width = ((kvGB / totalGB) * 100) + '%';
+    document.getElementById('seg-sys').style.width = ((sysGB / totalGB) * 100) + '%';
+
+    const tierEl = document.getElementById('tier-label');
+    if (totalGB <= 24) { tierEl.textContent = 'Single Consumer GPU'; }
+    else if (totalGB <= 80) { tierEl.textContent = 'Workstation / Single H100'; }
+    else { tierEl.textContent = 'Multi-GPU Cluster'; }
+
+    document.getElementById('hw-list').innerHTML = gpus.map(g => {
+      const fits = totalGB <= g.vram;
+      const tight = fits && totalGB > g.vram * 0.88;
+      const status = !fits ? 'red' : tight ? 'amber' : 'green';
+      const label = !fits ? 'OOM' : tight ? 'Tight Fit' : 'Fits';
+      return `<div class="hw-item ${status}"><span>${g.name}</span><strong>${label}</strong></div>`;
+    }).join('');
+
+    const ctaEl = document.getElementById('vram-cta');
+    if (totalGB > 24) {
+      ctaEl.innerHTML = `
+        <div>
+          <strong>Exceeds 24GB Consumer GPU</strong>
+          <p class="muted">Rent an A100 80GB ($1.69/hr) or H100 ($2.49/hr) on-demand with zero hardware capex.</p>
+        </div>
+        <a href="https://www.runpod.io/?ref=aicalc" target="_blank" rel="noopener noreferrer" class="cta-btn">Rent A100/H100 on RunPod →</a>
+      `;
+    } else {
+      ctaEl.innerHTML = `
+        <div>
+          <strong>Fits Local Consumer Hardware</strong>
+          <p class="muted">Run locally with zero API fees on RTX 4090 / 5090 or Apple Silicon.</p>
+        </div>
+        <a href="https://www.amazon.com/s?k=RTX+4090+GPU&tag=aicalc-20" target="_blank" rel="noopener noreferrer" class="cta-btn">Check GPU / Mac Studio Prices →</a>
+      `;
+    }
+  }
+
+  document.querySelectorAll('.ctx-btn').forEach(b => b.addEventListener('click', () => {
+    ctx.value = b.dataset.ctx;
+    calc();
+  }));
+
+  [preset, customB, quant, ctx, batch].forEach(el => el.addEventListener('input', calc));
+
+  shareBtn.addEventListener('click', () => {
+    const p = new URLSearchParams({
+      q: quant.value,
+      ctx: ctx.value,
+      b: batch.value,
+      cb: customB.value
+    });
+    navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}?${p.toString()}`);
+    shareBtn.textContent = 'Copied!';
+    setTimeout(() => { shareBtn.textContent = 'Copy Shareable Link'; }, 1800);
+  });
+
+  loadQuery();
+  calc();
+</script>
+
+<style>
+  .calc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .subtitle { color: var(--muted); margin-top: 4px; }
+  .share-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; }
+  @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .field-group { margin-bottom: 18px; }
+  .field-label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .select-input { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-size: 0.95rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+  .preset-row { display: flex; gap: 8px; margin-top: 8px; }
+  .ctx-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 4px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .kpi-label { display: block; font-size: 0.82rem; color: var(--muted); }
+  .kpi-value { display: block; font-size: 1.7rem; color: var(--accent-2); margin: 4px 0; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+  .stacked-track { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--surface-2); margin: 10px 0; }
+  .seg.weights { background: var(--accent); }
+  .seg.kv { background: var(--accent-2); }
+  .seg.sys { background: var(--warn); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.84rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+  .dot.weights { background: var(--accent); }
+  .dot.kv { background: var(--accent-2); }
+  .dot.sys { background: var(--warn); }
+  .hw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .hw-item { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 8px; font-size: 0.86rem; border: 1px solid var(--border); }
+  .hw-item.green { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.4); color: var(--accent-2); }
+  .hw-item.amber { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.4); color: var(--warn); }
+  .hw-item.red { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.35); color: #f87171; }
+  .cta-box { margin-top: 18px; padding: 14px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .cta-btn { background: var(--accent); color: #0b0f19; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; }
+</style>

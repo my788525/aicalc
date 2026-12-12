@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import pseo from '../../data/pseo.json';
+
+export function getStaticPaths() {
+  return pseo.canIRun.map((item) => ({
+    params: { slug: item.slug },
+    props: { item }
+  }));
+}
+
+const { item } = Astro.props;
+---
+
+<BaseLayout
+  title={`${item.title} | AICalc.xyz`}
+  description={`${item.verdict} Exact VRAM needed: ${item.vramNeeded}.`}
+>
+  <article class="pseo-card">
+    <span class={`badge ${item.fits ? 'green' : 'red'}`}>{item.fits ? 'Fits Hardware' : 'Exceeds Single GPU'}</span>
+    <h1>{item.title}</h1>
+    <p class="lead">{item.verdict}</p>
+
+    <div class="spec-grid">
+      <div class="spec-box"><span>Target Model</span><strong>{item.model}</strong></div>
+      <div class="spec-box"><span>Target Hardware</span><strong>{item.gpu}</strong></div>
+      <div class="spec-box"><span>Estimated VRAM</span><strong>{item.vramNeeded}</strong></div>
+    </div>
+
+    <div class="cta-row">
+      <a href="/vram-calculator" class="btn-primary">Open Interactive VRAM Calculator →</a>
+      {!item.fits && (
+        <a href="https://www.runpod.io/?ref=aicalc" target="_blank" rel="noopener noreferrer" class="btn-sec">Rent A100/H100 on RunPod →</a>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .pseo-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; max-width: 820px; margin: 0 auto; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px; }
+  .badge.green { background: rgba(52, 211, 153, 0.15); color: var(--accent-2); }
+  .badge.red { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+  .lead { font-size: 1.08rem; color: var(--muted); margin: 12px 0 20px; }
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .spec-box { background: var(--surface-2); border: 1px solid var(--border); padding: 14px; border-radius: 10px; }
+  .spec-box span { display: block; font-size: 0.8rem; color: var(--muted); }
+  .spec-box strong { font-size: 1.05rem; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #0b0f19; padding: 10px 18px; border-radius: 8px; font-weight: 700; }
+  .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; font-weight: 600; }
+</style>

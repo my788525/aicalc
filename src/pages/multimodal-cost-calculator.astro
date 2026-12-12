@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Multimodal AI Cost Calculator (Image, Video, Audio)',
+  url: 'https://aicalc.xyz/multimodal-cost-calculator',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  description: 'Compare normalized per-image, per-second video, and per-minute audio AI API costs across Flux Pro, Midjourney, DALL-E 3, Kling, Runway, Sora, Whisper, Deepgram, and ElevenLabs.'
+};
+---
+
+<BaseLayout
+  title="Multimodal AI Cost Calculator: Image, Video & Audio (2026) | AICalc.xyz"
+  description="Calculate normalized unit costs for AI image generation (Flux Pro, Midjourney, DALL-E 3), video (Kling, Runway, Sora, Veo), and audio (Whisper, Deepgram, ElevenLabs)."
+  schema={schema}
+>
+  <div class="calc-header">
+    <div>
+      <h1>Multimodal AI Cost Calculator</h1>
+      <p class="subtitle">Normalized unit pricing for Image ($/img), Video ($/sec), and Audio ($/min) APIs.</p>
+    </div>
+    <button id="share-btn" class="share-btn" type="button">Copy Shareable Link</button>
+  </div>
+
+  <div class="top-tabs">
+    <button type="button" class="mm-tab active" data-tab="image">Image Generation</button>
+    <button type="button" class="mm-tab" data-tab="video">Video Generation</button>
+    <button type="button" class="mm-tab" data-tab="audio">Audio (STT / TTS)</button>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel">
+      <div id="panel-image">
+        <div class="field-group">
+          <label for="img-count">Monthly Images: <strong id="img-count-val">5,000</strong></label>
+          <input type="range" id="img-count" min="100" max="50000" step="100" value="5000" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="img-res">Resolution Tier</label>
+          <select id="img-res" class="select-input">
+            <option value="1">Standard (1024×1024)</option>
+            <option value="1.5">HD / Portrait (1024×1792)</option>
+            <option value="2.2">Ultra / 4K Upscale</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="panel-video" style="display:none;">
+        <div class="field-group">
+          <label for="vid-sec">Monthly Video Seconds: <strong id="vid-sec-val">600</strong> sec</label>
+          <input type="range" id="vid-sec" min="30" max="10000" step="30" value="600" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="vid-qual">Quality Tier</label>
+          <select id="vid-qual" class="select-input">
+            <option value="1">720p Standard</option>
+            <option value="1.8">1080p Pro</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="panel-audio" style="display:none;">
+        <div class="field-group">
+          <label for="aud-min">Monthly Audio Minutes: <strong id="aud-min-val">2,000</strong> min</label>
+          <input type="range" id="aud-min" min="100" max="50000" step="100" value="2000" />
+        </div>
+        <p class="muted" style="font-size:0.86rem;">Compares Speech-to-Text (Whisper, Deepgram) and Text-to-Speech (OpenAI TTS, ElevenLabs) normalized per minute.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="kpi-card" style="margin-bottom:16px;">
+        <span class="kpi-label">Lowest Monthly Cost</span>
+        <strong class="kpi-value" id="mm-best-cost">$0.00</strong>
+        <span class="kpi-sub" id="mm-best-name">—</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider / Model</th>
+              <th>Unit Price</th>
+              <th>Monthly Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="mm-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const catalog = {
+    image: [
+      { name: 'Flux Pro 1.1', unit: 0.04, unitLabel: '/img', url: 'https://fal.ai/?ref=aicalc' },
+      { name: 'Imagen 3', unit: 0.03, unitLabel: '/img', url: 'https://ai.google.dev/' },
+      { name: 'DALL-E 3', unit: 0.04, unitLabel: '/img', url: 'https://platform.openai.com/' },
+      { name: 'Midjourney (Pro avg)', unit: 0.025, unitLabel: '/img', url: 'https://www.midjourney.com/' }
+    ],
+    video: [
+      { name: 'Kling 1.6', unit: 0.07, unitLabel: '/sec', url: 'https://klingai.com/?ref=aicalc' },
+      { name: 'Runway Gen-3 Alpha', unit: 0.10, unitLabel: '/sec', url: 'https://runwayml.com/?ref=aicalc' },
+      { name: 'Google Veo 2', unit: 0.12, unitLabel: '/sec', url: 'https://ai.google.dev/' },
+      { name: 'OpenAI Sora', unit: 0.15, unitLabel: '/sec', url: 'https://openai.com/sora' }
+    ],
+    audio: [
+      { name: 'Deepgram Nova-2 (STT)', unit: 0.0043, unitLabel: '/min', url: 'https://deepgram.com/?ref=aicalc' },
+      { name: 'OpenAI Whisper API (STT)', unit: 0.006, unitLabel: '/min', url: 'https://platform.openai.com/' },
+      { name: 'OpenAI TTS (1k chars/min)', unit: 0.015, unitLabel: '/min', url: 'https://platform.openai.com/' },
+      { name: 'ElevenLabs Turbo v2.5 (TTS)', unit: 0.09, unitLabel: '/min', url: 'https://elevenlabs.io/?ref=aicalc' }
+    ]
+  };
+
+  let activeTab = 'image';
+  const tabs = document.querySelectorAll('.mm-tab');
+  const imgCount = document.getElementById('img-count');
+  const imgRes = document.getElementById('img-res');
+  const vidSec = document.getElementById('vid-sec');
+  const vidQual = document.getElementById('vid-qual');
+  const audMin = document.getElementById('aud-min');
+  const shareBtn = document.getElementById('share-btn');
+
+  function syncTabs() {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    document.getElementById('panel-image').style.display = activeTab === 'image' ? 'block' : 'none';
+    document.getElementById('panel-video').style.display = activeTab === 'video' ? 'block' : 'none';
+    document.getElementById('panel-audio').style.display = activeTab === 'audio' ? 'block' : 'none';
+  }
+
+  function calc() {
+    document.getElementById('img-count-val').textContent = Number(imgCount.value).toLocaleString();
+    document.getElementById('vid-sec-val').textContent = Number(vidSec.value).toLocaleString();
+    document.getElementById('aud-min-val').textContent = Number(audMin.value).toLocaleString();
+
+    let vol = 0, mult = 1;
+    if (activeTab === 'image') { vol = Number(imgCount.value); mult = Number(imgRes.value); }
+    else if (activeTab === 'video') { vol = Number(vidSec.value); mult = Number(vidQual.value); }
+    else { vol = Number(audMin.value); mult = 1; }
+
+    const rows = catalog[activeTab].map(item => {
+      const unitCost = item.unit * mult;
+      const total = vol * unitCost;
+      return { ...item, unitCost, total };
+    }).sort((a, b) => a.total - b.total);
+
+    document.getElementById('mm-best-cost').textContent = '$' + rows[0].total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('mm-best-name').textContent = rows[0].name;
+
+    document.getElementById('mm-tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td>$${r.unitCost.toFixed(4)}${r.unitLabel}</td>
+        <td><strong>$${r.total.toFixed(2)}/mo</strong></td>
+        <td><a href="${r.url}" target="_blank" rel="noopener noreferrer" class="try-btn">Try Free</a></td>
+      </tr>
+    `).join('');
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => {
+    activeTab = t.dataset.tab;
+    syncTabs();
+    calc();
+  }));
+
+  [imgCount, imgRes, vidSec, vidQual, audMin].forEach(el => el.addEventListener('input', calc));
+
+  shareBtn.addEventListener('click', () => {
+    const p = new URLSearchParams({ tab: activeTab, img: imgCount.value, vid: vidSec.value, aud: audMin.value });
+    navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}?${p.toString()}`);
+    shareBtn.textContent = 'Copied!';
+    setTimeout(() => { shareBtn.textContent = 'Copy Shareable Link'; }, 1800);
+  });
+
+  syncTabs();
+  calc();
+</script>
+
+<style>
+  .calc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .subtitle { color: var(--muted); margin-top: 4px; }
+  .share-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .top-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .mm-tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .mm-tab.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: var(--accent); }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+  @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .field-group { margin-bottom: 18px; }
+  .field-label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .select-input { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 10px; border-radius: 8px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+  .kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .kpi-label { display: block; font-size: 0.82rem; color: var(--muted); }
+  .kpi-value { display: block; font-size: 1.7rem; color: var(--accent-2); margin: 4px 0; }
+  .kpi-sub { font-size: 0.85rem; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  .try-btn { background: var(--accent); color: #0b0f19; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+</style>

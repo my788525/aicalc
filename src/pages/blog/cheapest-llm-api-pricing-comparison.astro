@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import modelsData from '../../data/models.json';
+
+const models = [...modelsData.models].sort((a, b) => a.inputPer1M - b.inputPer1M);
+---
+
+<BaseLayout
+  title="The 2026 Developer's Guide to LLM API Pricing | AICalc.xyz"
+  description="Live LLM API pricing comparison table updated daily. Find the cheapest models for classification, RAG, coding, and complex reasoning."
+>
+  <article class="blog-post">
+    <p class="meta">Updated: {modelsData.lastUpdated} · Evergreen Pillar Guide</p>
+    <h1>The 2026 Developer's Guide to LLM API Pricing: Cheapest Models by Use Case</h1>
+    <p>Choosing the wrong model tier can inflate your monthly AI bill by 20x. Below is our live pricing index pulled directly from <code>models.json</code>.</p>
+
+    <h2>Live LLM Pricing Comparison Table</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Provider</th><th>Input / 1M</th><th>Output / 1M</th><th>Cached Input</th></tr>
+        </thead>
+        <tbody>
+          {models.map(m => (
+            <tr>
+              <td><strong>{m.name}</strong></td>
+              <td>{m.provider}</td>
+              <td>${m.inputPer1M.toFixed(2)}</td>
+              <td>${m.outputPer1M.toFixed(2)}</td>
+              <td>${(m.cachedInputPer1M ?? m.inputPer1M * 0.5).toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Best Budget Models for High-Volume Tasks</h2>
+    <p>For classification, extraction, and high-throughput RAG, <strong>Gemini 2.0 Flash</strong> ($0.10/$0.40) and <strong>GPT-4o mini</strong> ($0.15/$0.60) deliver sub-second latency at near-zero cost.</p>
+
+    <h2>Best Value Models for Coding &amp; Complex Reasoning</h2>
+    <p><strong>DeepSeek R1</strong> ($0.55/$2.19) and <strong>Claude 3.7 Sonnet</strong> ($3.00/$15.00 with 90% Prompt Caching) lead agentic coding benchmarks.</p>
+
+    <h2>Hidden Pricing Traps: Reasoning Tokens &amp; Image Tokenization</h2>
+    <p>Reasoning models (o3-mini, R1) bill internal chain-of-thought tokens as output tokens. Always simulate your real workload in the <a href="/llm-cost-calculator">LLM API Cost Calculator</a>.</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-post { max-width: 860px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 16px; }
+  h2 { font-size: 1.3rem; margin: 24px 0 10px; color: var(--accent); }
+  p { color: var(--text); margin-bottom: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+</style>

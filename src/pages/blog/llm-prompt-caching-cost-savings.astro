@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="How Prompt Caching Cuts LLM API Bills by Up to 90% (2026) | AICalc.xyz"
+  description="Compare OpenAI (50% off), Anthropic Claude (90% off), and Google Gemini (75% off) Prompt Caching rules, TTLs, and real-world RAG cost simulations."
+>
+  <article class="blog-post">
+    <p class="meta">Updated: 2026-12-12 · Pillar Guide</p>
+    <h1>How Prompt Caching Cuts LLM API Bills by Up to 90%: OpenAI vs. Anthropic vs. Gemini</h1>
+    <p>Most production LLM apps resend the exact same 2,000–15,000-token system prompt, tool schemas, and RAG context on every request. Without Prompt Caching, you pay full input rates every time.</p>
+
+    <h2>What Is Prompt Caching and Why Most Developers Overpay?</h2>
+    <p>When your prompt prefix stays identical across requests, providers store the KV cache in memory and bill subsequent reads at 10% to 50% of the standard input rate. For a 10k-token coding agent running 5,000 requests/day, caching turns a $450/mo Claude bill into ~$65/mo.</p>
+
+    <h2>Pricing Breakdown: OpenAI vs. Claude vs. Gemini Caching Rules</h2>
+    <table>
+      <thead>
+        <tr><th>Provider</th><th>Min Token Threshold</th><th>Cache TTL</th><th>Read Discount</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>OpenAI (GPT-4o / o3-mini)</td><td>1,024 tokens</td><td>5–10 min (auto)</td><td>50% off</td></tr>
+        <tr><td>Anthropic (Claude 3.7 / 3.5)</td><td>1,024 tokens</td><td>5 min (ephemeral)</td><td>90% off</td></tr>
+        <tr><td>Google (Gemini 2.5 / 2.0)</td><td>32,768 tokens</td><td>Configurable</td><td>75% off</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Real-World Math: RAG &amp; Coding Agent Cost Simulation</h2>
+    <p>Want to test your exact request volume and cache hit rate? Use our <a href="/llm-cost-calculator">interactive LLM API Cost &amp; Routing Calculator</a> to slide Prompt Caching from 0% to 90% and compare providers side by side.</p>
+
+    <h2>3 Architecture Mistakes That Break Your Cache Hit Rate</h2>
+    <ul>
+      <li><strong>Dynamic timestamps at the top:</strong> Putting <code>Current time: ...</code> in the first line of your system prompt invalidates the entire prefix.</li>
+      <li><strong>Reordering tool definitions:</strong> Always sort JSON tool schemas deterministically.</li>
+      <li><strong>User-specific RAG before static instructions:</strong> Put static instructions and few-shot examples first, and append dynamic user context last.</li>
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-post { max-width: 800px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 16px; }
+  h2 { font-size: 1.3rem; margin: 24px 0 10px; color: var(--accent); }
+  p, li { color: var(--text); margin-bottom: 12px; }
+  ul { padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+</style>

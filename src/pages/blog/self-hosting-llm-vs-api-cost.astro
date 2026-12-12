@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Self-Hosting LLMs vs. API Pricing: Exact Break-Even Point (2026) | AICalc.xyz"
+  description="Compare renting an H100 ($2.49/hr) vs calling GPT-4o or DeepSeek API at 1M, 10M, and 100M daily tokens."
+>
+  <article class="blog-post">
+    <p class="meta">Updated: 2026-12-12 · Pillar Guide</p>
+    <h1>Self-Hosting LLMs vs. API Pricing: Where Is the Exact Break-Even Point?</h1>
+    <p>Renting a dedicated GPU gives you flat-rate predictable billing, but idle night-time hours can make self-hosting 3x more expensive than pay-as-you-go APIs.</p>
+
+    <h2>The Hidden Costs of Self-Hosting (Idle Time &amp; Engineering)</h2>
+    <p>A 24/7 H100 80GB on RunPod costs ~$1,793/month whether you send 1,000 requests or 10 million. If your traffic is spiky, your effective cost per 1M tokens skyrockets during off-peak hours.</p>
+
+    <h2>Head-to-Head Math: Renting an H100 vs. Calling GPT-4o / DeepSeek API</h2>
+    <table>
+      <thead>
+        <tr><th>Daily Volume</th><th>H100 24/7 ($1,793/mo)</th><th>GPT-4o (~$5/1M)</th><th>Winner</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1M tokens/day</td><td>$1,793/mo</td><td>$150/mo</td><td>API</td></tr>
+        <tr><td>10M tokens/day</td><td>$1,793/mo</td><td>$1,500/mo</td><td>API (close)</td></tr>
+        <tr><td>100M tokens/day</td><td>$1,793/mo</td><td>$15,000/mo</td><td>Self-Host</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The Hybrid Routing Strategy (Best of Both Worlds)</h2>
+    <p>Route 80% of simple classification and extraction traffic to a self-hosted 8B/32B model (or Gemini Flash), and fall back to frontier APIs only for complex reasoning.</p>
+
+    <h2>Interactive Break-Even Calculator</h2>
+    <p>Plot your exact intersection curve in the <a href="/gpu-breakeven-calculator">Cloud GPU vs. API Break-Even Calculator</a>.</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-post { max-width: 800px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 16px; }
+  h2 { font-size: 1.3rem; margin: 24px 0 10px; color: var(--accent); }
+  p { color: var(--text); margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+</style>

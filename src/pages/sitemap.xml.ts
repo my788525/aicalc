@@ -1,16 +1,26 @@
 import type { APIRoute } from 'astro';
 import modelsData from '../data/models.json';
+import pseo from '../data/pseo.json';
 
 export const GET: APIRoute = () => {
   const base = 'https://aicalc.xyz';
   const lastmod = modelsData.lastUpdated;
   const staticPaths = [
     '/',
+    '/llm-cost-calculator',
+    '/vram-calculator',
+    '/gpu-breakeven-calculator',
+    '/multimodal-cost-calculator',
     '/models',
     '/guides',
     '/guides/llm-api-pricing-comparison-2026',
     '/guides/prompt-caching-batch-api-savings',
     '/guides/self-hosted-gpu-vs-cloud-api-breakeven',
+    '/blog/llm-prompt-caching-cost-savings',
+    '/blog/how-to-calculate-vram-for-llm',
+    '/blog/self-hosting-llm-vs-api-cost',
+    '/blog/ai-voice-agent-cost-per-minute',
+    '/blog/cheapest-llm-api-pricing-comparison',
     '/methodology',
     '/about',
     '/privacy'
@@ -24,7 +34,13 @@ export const GET: APIRoute = () => {
     }
   }
 
-  const urls = [...staticPaths, ...comparePaths]
+  const pseoPaths = [
+    ...pseo.canIRun.map((p) => `/can-i-run/${p.slug}`),
+    ...pseo.pricing.map((p) => `/pricing/${p.slug}`),
+    ...pseo.useCases.map((p) => `/use-cases/${p.slug}`)
+  ];
+
+  const urls = [...staticPaths, ...comparePaths, ...pseoPaths]
     .map(
       (p) => `  <url>\n    <loc>${base}${p}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
     )

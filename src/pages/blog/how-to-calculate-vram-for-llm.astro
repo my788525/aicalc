@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="The Exact Formula for LLM VRAM Requirements (2026) | AICalc.xyz"
+  description="Learn why Parameter Count x 2 is wrong in 2026. Calculate exact LLM VRAM including Weights, FP16/Q8/Q4 quantization, KV Cache, and CUDA overhead."
+>
+  <article class="blog-post">
+    <p class="meta">Updated: 2026-12-12 · Pillar Guide</p>
+    <h1>The Exact Formula for LLM VRAM Requirements (Weights + KV Cache + Quantization)</h1>
+    <p>Sizing local GPU hardware for Llama 3.3 70B or DeepSeek R1 requires more than multiplying parameters by bytes. At 32K–128K context lengths, the KV Cache can consume more memory than the model weights themselves.</p>
+
+    <h2>Why "Parameter Count × 2" Is Wrong in 2026</h2>
+    <p>The old rule of thumb only accounts for FP16 weights. It ignores 4-bit quantization (Q4_K_M), 5% quantization metadata overhead, CUDA context buffers (~1.5 GB), and multi-user KV Cache scaling.</p>
+
+    <h2>Step-by-Step VRAM Formula Explained</h2>
+    <ul>
+      <li><strong>Weights VRAM:</strong> <code>Params(B) × (Bits / 8) × 1.05</code></li>
+      <li><strong>KV Cache VRAM:</strong> <code>2 × Layers × KV_Heads × Head_Dim × Context × Batch × 2 bytes</code></li>
+      <li><strong>CUDA Overhead:</strong> <code>+1.2 GB to 2.0 GB</code></li>
+    </ul>
+
+    <h2>Quick Reference Table: 7B to 671B Models on Consumer GPUs</h2>
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Q4_K_M (8K ctx)</th><th>Fits On</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mistral 7B / Llama 8B</td><td>~6.2 GB</td><td>RTX 3060 12GB / 4060 8GB</td></tr>
+        <tr><td>Qwen 2.5 32B</td><td>~20.2 GB</td><td>RTX 3090 / 4090 (24GB)</td></tr>
+        <tr><td>Llama 3.3 / DeepSeek 70B</td><td>~42.5 GB</td><td>Dual RTX 3090 / A100 80GB / Mac Studio 64GB</td></tr>
+        <tr><td>DeepSeek R1 671B</td><td>~370 GB</td><td>5x–8x H100 80GB Cluster</td></tr>
+      </tbody>
+    </table>
+    <p>Test your exact context window and concurrency in our <a href="/vram-calculator">Local Deployment VRAM Calculator</a>.</p>
+
+    <h2>When to Stop Buying GPUs and Rent in the Cloud</h2>
+    <p>If your workload exceeds 24GB VRAM or runs fewer than 8 hours a day, renting an A100 80GB ($1.69/hr) or H100 ($2.49/hr) on <a href="https://www.runpod.io/?ref=aicalc" target="_blank" rel="noopener noreferrer">RunPod</a> beats buying multi-GPU rigs.</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-post { max-width: 800px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 16px; }
+  h2 { font-size: 1.3rem; margin: 24px 0 10px; color: var(--accent); }
+  p, li { color: var(--text); margin-bottom: 12px; }
+  ul { padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+</style>

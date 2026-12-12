@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="How Much Does an AI Voice Agent Really Cost Per Minute? (2026) | AICalc.xyz"
+  description="Full per-minute cost breakdown of an AI Voice Agent: Twilio telephony + Deepgram STT + GPT-4o-mini LLM + ElevenLabs TTS vs OpenAI Realtime API."
+>
+  <article class="blog-post">
+    <p class="meta">Updated: 2026-12-12 · Pillar Guide</p>
+    <h1>How Much Does an AI Voice Agent Really Cost Per Minute? (STT + LLM + TTS Breakdown)</h1>
+    <p>Building a phone-based AI voice agent involves four separate metered APIs. Depending on your stack, a 1-minute call can cost anywhere from $0.05 to $0.30.</p>
+
+    <h2>The 4 Cost Layers of a Voice AI Pipeline</h2>
+    <ul>
+      <li><strong>Telephony (Twilio):</strong> ~$0.013/min inbound/outbound</li>
+      <li><strong>Speech-to-Text (Deepgram Nova-2):</strong> ~$0.0043/min</li>
+      <li><strong>LLM Brain (GPT-4o mini / Gemini Flash):</strong> ~$0.005/min</li>
+      <li><strong>Text-to-Speech (ElevenLabs vs OpenAI TTS):</strong> $0.015–$0.09/min</li>
+    </ul>
+
+    <h2>OpenAI Realtime API vs. Modular Stack</h2>
+    <p>OpenAI's native Realtime API simplifies latency but averages ~$0.25–$0.30/min. A modular stack (Deepgram + GPT-4o mini + ElevenLabs) averages ~$0.11/min, or ~$0.04/min if using OpenAI TTS.</p>
+
+    <h2>Estimate Your Monthly Call Volume</h2>
+    <p>Run your monthly minutes in our <a href="/multimodal-cost-calculator">Multimodal AI Cost Calculator</a> or see the <a href="/use-cases/ai-voice-agent-cost">AI Voice Agent Budget Preset</a>.</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-post { max-width: 800px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 16px; }
+  h2 { font-size: 1.3rem; margin: 24px 0 10px; color: var(--accent); }
+  p, li { color: var(--text); margin-bottom: 12px; }
+  ul { padding-left: 20px; }
+</style>

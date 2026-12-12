@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Cloud GPU vs Self-Hosted LLM Break-Even Calculator',
+  url: 'https://aicalc.xyz/gpu-breakeven-calculator',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  description: 'Calculate the exact daily token volume where renting cloud GPUs (RunPod, Vast.ai, Lambda, AWS) becomes cheaper than calling GPT-4o, Claude, or DeepSeek APIs.'
+};
+---
+
+<BaseLayout
+  title="Cloud GPU vs API Break-Even Calculator (2026) | AICalc.xyz"
+  description="Find the exact daily token break-even point between renting H100/A100/RTX 4090 GPUs on RunPod, Vast.ai, Lambda, or AWS vs paying per-token API fees."
+  schema={schema}
+>
+  <div class="calc-header">
+    <div>
+      <h1>Cloud GPU vs. API Break-Even Calculator</h1>
+      <p class="subtitle">Find the exact daily token volume where self-hosting beats per-token API pricing.</p>
+    </div>
+    <button id="share-btn" class="share-btn" type="button">Copy Shareable Link</button>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel">
+      <div class="field-group">
+        <label class="field-label" for="gpu-select">1. Cloud GPU Instance</label>
+        <select id="gpu-select" class="select-input">
+          <option value="2.49|1|H100 80GB (RunPod)">H100 80GB SXM — $2.49/hr (RunPod)</option>
+          <option value="1.69|1|A100 80GB (RunPod)">A100 80GB — $1.69/hr (RunPod)</option>
+          <option value="1.19|1|L40S 48GB (RunPod)">L40S 48GB — $1.19/hr (RunPod)</option>
+          <option value="0.39|1|RTX 4090 24GB (Vast.ai)">RTX 4090 24GB — $0.39/hr (Vast.ai)</option>
+          <option value="2.99|1|H100 80GB (Lambda Labs)">H100 80GB — $2.99/hr (Lambda Labs)</option>
+          <option value="4.10|1|A100 80GB (AWS p4d)">A100 80GB — $4.10/hr (AWS)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="gpu-count">GPU Count: <strong id="gpu-count-val">1</strong>x</label>
+        <input type="range" id="gpu-count" min="1" max="8" step="1" value="1" />
+      </div>
+
+      <div class="field-group">
+        <label for="active-hours">Daily Active Hours: <strong id="active-hours-val">24</strong> hrs/day</label>
+        <input type="range" id="active-hours" min="4" max="24" step="2" value="24" />
+        <div class="preset-row">
+          <button type="button" class="hr-btn" data-hr="8">8h Office</button>
+          <button type="button" class="hr-btn" data-hr="12">12h Peak</button>
+          <button type="button" class="hr-btn" data-hr="24">24/7 Always-On</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="api-select">2. Benchmark API to Beat</label>
+        <select id="api-select" class="select-input">
+          <option value="5.00">GPT-4o (Blended ~$5.00 / 1M tok)</option>
+          <option value="7.00">Claude 3.7 Sonnet (Blended ~$7.00 / 1M tok)</option>
+          <option value="1.10">DeepSeek V3 / R1 (Blended ~$1.10 / 1M tok)</option>
+          <option value="0.25">Gemini 2.0 Flash (Blended ~$0.25 / 1M tok)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="daily-m">Your Current Daily Volume: <strong id="daily-m-val">15</strong>M Tokens/day</label>
+        <input type="range" id="daily-m" min="1" max="100" step="1" value="15" />
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Break-Even Point</span>
+          <strong class="kpi-value" id="be-tokens">0.0M tok/day</strong>
+          <span class="kpi-sub">Self-hosting wins above this volume</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Monthly Cost @ Current Volume</span>
+          <strong class="kpi-value" id="winner-cost">$0</strong>
+          <span class="kpi-sub" id="winner-label">—</span>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Monthly Cost Curve: Self-Host (Flat) vs. API (Linear)</h3>
+        <svg id="be-svg" viewBox="0 0 520 220" class="be-svg"></svg>
+      </div>
+
+      <h3 style="margin: 18px 0 10px; font-size: 1rem;">Cloud GPU Provider Comparison</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>GPU</th>
+              <th>Hourly</th>
+              <th>24/7 Monthly</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vast.ai</td>
+              <td>RTX 4090 24GB</td>
+              <td>$0.39/hr</td>
+              <td>$281/mo</td>
+              <td><a href="https://vast.ai/?ref=aicalc" target="_blank" rel="noopener noreferrer" class="deploy-link">Deploy Now</a></td>
+            </tr>
+            <tr>
+              <td>RunPod</td>
+              <td>A100 80GB</td>
+              <td>$1.69/hr</td>
+              <td>$1,217/mo</td>
+              <td><a href="https://www.runpod.io/?ref=aicalc" target="_blank" rel="noopener noreferrer" class="deploy-link">Deploy Now</a></td>
+            </tr>
+            <tr>
+              <td>RunPod</td>
+              <td>H100 80GB SXM</td>
+              <td>$2.49/hr</td>
+              <td>$1,793/mo</td>
+              <td><a href="https://www.runpod.io/?ref=aicalc" target="_blank" rel="noopener noreferrer" class="deploy-link">Deploy Now</a></td>
+            </tr>
+            <tr>
+              <td>Lambda Labs</td>
+              <td>H100 80GB</td>
+              <td>$2.99/hr</td>
+              <td>$2,153/mo</td>
+              <td><a href="https://lambdalabs.com/?ref=aicalc" target="_blank" rel="noopener noreferrer" class="deploy-link">Deploy Now</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const gpuSel = document.getElementById('gpu-select');
+  const gpuCount = document.getElementById('gpu-count');
+  const activeHrs = document.getElementById('active-hours');
+  const apiSel = document.getElementById('api-select');
+  const dailyM = document.getElementById('daily-m');
+  const shareBtn = document.getElementById('share-btn');
+
+  function calc() {
+    document.getElementById('gpu-count-val').textContent = gpuCount.value;
+    document.getElementById('active-hours-val').textContent = activeHrs.value;
+    document.getElementById('daily-m-val').textContent = dailyM.value;
+
+    const [hrRate] = gpuSel.value.split('|').map(Number);
+    const count = Number(gpuCount.value);
+    const hrs = Number(activeHrs.value);
+    const apiRate = Number(apiSel.value);
+    const curDailyM = Number(dailyM.value);
+
+    const selfMonthly = hrRate * count * hrs * 30;
+    const apiMonthly = curDailyM * 30 * apiRate;
+    const breakEvenDailyM = selfMonthly / (30 * apiRate);
+
+    document.getElementById('be-tokens').textContent = breakEvenDailyM.toFixed(1) + 'M tok/day';
+    const selfWins = selfMonthly < apiMonthly;
+    document.getElementById('winner-cost').textContent = '$' + Math.round(Math.min(selfMonthly, apiMonthly)).toLocaleString() + '/mo';
+    document.getElementById('winner-label').textContent = selfWins
+      ? `Self-Host saves $${Math.round(apiMonthly - selfMonthly).toLocaleString()}/mo vs API`
+      : `API saves $${Math.round(selfMonthly - apiMonthly).toLocaleString()}/mo vs Self-Host`;
+
+    // Draw SVG dual-line chart
+    const maxX = Math.max(curDailyM * 1.4, breakEvenDailyM * 1.6, 20);
+    const maxY = Math.max(selfMonthly * 1.5, maxX * 30 * apiRate, 500);
+    const padL = 48, padR = 16, padT = 16, padB = 28;
+    const w = 520 - padL - padR;
+    const h = 220 - padT - padB;
+
+    const toX = x => padL + (x / maxX) * w;
+    const toY = y => padT + h - (y / maxY) * h;
+
+    const beX = toX(Math.min(breakEvenDailyM, maxX));
+    const beY = toY(selfMonthly);
+
+    document.getElementById('be-svg').innerHTML = `
+      <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#2d3748" />
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#2d3748" />
+      <line x1="${padL}" y1="${toY(selfMonthly)}" x2="${padL + w}" y2="${toY(selfMonthly)}" stroke="#34d399" stroke-width="2.5" />
+      <line x1="${padL}" y1="${toY(0)}" x2="${padL + w}" y2="${toY(maxX * 30 * apiRate)}" stroke="#38bdf8" stroke-width="2.5" />
+      <circle cx="${beX}" cy="${beY}" r="5" fill="#fbbf24" />
+      <text x="${padL + 6}" y="${toY(selfMonthly) - 6}" fill="#34d399" font-size="11">Self-Host ($${Math.round(selfMonthly)}/mo)</text>
+      <text x="${padL + w - 90}" y="${padT + 14}" fill="#38bdf8" font-size="11">API Cost</text>
+      <text x="${padL}" y="212" fill="#9ca3af" font-size="10">0M</text>
+      <text x="${padL + w - 35}" y="212" fill="#9ca3af" font-size="10">${Math.round(maxX)}M/day</text>
+    `;
+  }
+
+  document.querySelectorAll('.hr-btn').forEach(b => b.addEventListener('click', () => {
+    activeHrs.value = b.dataset.hr;
+    calc();
+  }));
+
+  [gpuSel, gpuCount, activeHrs, apiSel, dailyM].forEach(el => el.addEventListener('input', calc));
+
+  shareBtn.addEventListener('click', () => {
+    const p = new URLSearchParams({
+      cnt: gpuCount.value,
+      hrs: activeHrs.value,
+      api: apiSel.value,
+      dm: dailyM.value
+    });
+    navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}?${p.toString()}`);
+    shareBtn.textContent = 'Copied!';
+    setTimeout(() => { shareBtn.textContent = 'Copy Shareable Link'; }, 1800);
+  });
+
+  calc();
+</script>
+
+<style>
+  .calc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .subtitle { color: var(--muted); margin-top: 4px; }
+  .share-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+  @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .field-group { margin-bottom: 18px; }
+  .field-label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .select-input { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-size: 0.95rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+  .preset-row { display: flex; gap: 8px; margin-top: 8px; }
+  .hr-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 4px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .kpi-label { display: block; font-size: 0.82rem; color: var(--muted); }
+  .kpi-value { display: block; font-size: 1.55rem; color: var(--accent-2); margin: 4px 0; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+  .be-svg { width: 100%; height: auto; background: var(--surface-2); border-radius: 8px; border: 1px solid var(--border); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .deploy-link { background: var(--accent); color: #0b0f19; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+</style>
