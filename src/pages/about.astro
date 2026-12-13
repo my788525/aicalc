@@ -1,17 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_LAST_UPDATED } from '../data/models';
 ---
+
 <BaseLayout
-  title="About AICalc.xyz"
-  description="About AICalc.xyz, an independent AI FinOps and LLM API cost comparison tool."
+  title="About AICalc.xyz | Independent AI FinOps Suite"
+  description="Learn why AICalc.xyz exists, who it serves, and how we verify LLM API and GPU pricing."
 >
-  <article class="card" style="max-width:780px;">
-    <h1 style="font-size:1.8rem; margin-bottom:12px;">About AICalc.xyz</h1>
-    <p style="color:var(--muted); margin-bottom:12px;">
-      AICalc.xyz is a lightweight, real-time FinOps calculator built for developers, AI engineers, and SaaS founders to benchmark LLM API costs and compare frontier models side-by-side.
+  <article class="card prose">
+    <span class="pill">Updated: {SITE_LAST_UPDATED}</span>
+    <h1 style="font-size:2rem; margin:12px 0;">About AICalc.xyz</h1>
+    <p>
+      <strong>AICalc.xyz</strong> was built to solve a practical engineering problem: AI infrastructure pricing is fragmented across dozens of per-token tiers, prompt-cache discounts, quantization formats, and hourly GPU rates.
     </p>
-    <p style="color:var(--muted);">
-      Contact: <a href="mailto:hello@aicalc.xyz">hello@aicalc.xyz</a>
+    <h2>Who We Serve</h2>
+    <ul>
+      <li><strong>Software &amp; AI Engineers</strong> sizing local VRAM and comparing API latency/cost trade-offs.</li>
+      <li><strong>AI FinOps &amp; Platform Teams</strong> forecasting monthly token spend and GPU break-even thresholds.</li>
+      <li><strong>SaaS Founders</strong> modeling per-seat AI COGS to protect gross margins.</li>
+    </ul>
+    <h2>Pricing Verification Workflow</h2>
+    <p>
+      Every model rate in our centralized catalog is checked directly against primary provider pricing pages (OpenAI, Anthropic, Google Gemini, DeepSeek, and Meta) and stamped with a verification date.
+    </p>
+    <h2>Maintainer</h2>
+    <p>
+      Maintained by <strong>TODO_MAINTAINER_NAME</strong> (TODO_MAINTAINER_BIO). For pricing corrections or feedback, reach out at <a href="mailto:hello@aicalc.xyz">hello@aicalc.xyz</a>.
     </p>
   </article>
 </BaseLayout>

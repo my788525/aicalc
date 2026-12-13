@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_LAST_UPDATED } from '../../data/models';
+import { webAppSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+const faqs = [
+  {
+    question: 'How much does an AI voice agent cost per minute?',
+    answer: 'A cascaded pipeline (STT + LLM + TTS) typically costs $0.03–$0.07/min, whereas native speech-to-speech Realtime APIs cost $0.15–$0.30/min.'
+  },
+  {
+    question: 'What is the average cost per AI-generated image?',
+    answer: 'Standard 1024×1024 generation ranges from $0.02 to $0.04 per image, while HD/photorealistic tiers run $0.08 to $0.12 per image.'
+  },
+  {
+    question: 'Why is AI video generation so much more expensive than images?',
+    answer: 'Video models synthesize 24–30 frames per second with temporal consistency, typically costing $0.05 to $0.25 per generated second.'
+  },
+  {
+    question: 'How can I reduce multimodal AI bills?',
+    answer: 'Cache common TTS phrases, use standard resolution for drafts before HD upscaling, and route simple voice turns to fast models.'
+  },
+  {
+    question: 'Are these calculations run locally in the browser?',
+    answer: 'Yes. All budget calculations run 100% client-side with zero server calls.'
+  }
+];
+
+const schemas = [
+  webAppSchema({
+    name: 'AI Voice, Image & Video Generation Cost Calculator',
+    url: 'https://aicalc.xyz/calculators/ai-media-cost',
+    description: 'Estimate monthly and annual budgets for AI voice agents (STT/TTS), image generation, and AI video.'
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'AI Media Cost Calculator', url: 'https://aicalc.xyz/calculators/ai-media-cost' }
+  ]),
+  faqSchema(faqs)
+];
+---
+
+<BaseLayout
+  title="AI Voice, Image & Video Generation Cost Calculator | AICalc.xyz"
+  description="Budget monthly and annual AI multimodal workloads: voice agent minutes (STT/TTS/Realtime), standard/HD images, and generated video seconds."
+  schemas={schemas}
+>
+  <span class="pill">Calculator 5 of 5 · Updated {SITE_LAST_UPDATED}</span>
+  <h1 style="font-size:2rem; margin:12px 0 8px;">AI Voice, Image &amp; Video Cost Calculator</h1>
+  <p style="color:var(--muted); max-width:760px; margin-bottom:20px;">
+    Forecast monthly and annual multimodal production budgets across audio, image, and video pipelines.
+  </p>
+
+  <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+    <div>
+      <label for="voiceMin" style="display:block; font-weight:600; margin-bottom:6px;">Voice Minutes / Mo: <span id="vVal">5,000</span></label>
+      <input id="voiceMin" type="range" min="0" max="50000" step="500" value="5000" style="width:100%;" />
+    </div>
+    <div>
+      <label for="voiceTier" style="display:block; font-weight:600; margin-bottom:6px;">Voice Pipeline</label>
+      <select id="voiceTier" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        <option value="0.05" selected>Cascaded STT+LLM+TTS ($0.05/min)</option>
+        <option value="0.22">Realtime Speech-to-Speech ($0.22/min)</option>
+      </select>
+    </div>
+    <div>
+      <label for="imgCount" style="display:block; font-weight:600; margin-bottom:6px;">Images / Mo: <span id="iVal">2,000</span></label>
+      <input id="imgCount" type="range" min="0" max="50000" step="500" value="2000" style="width:100%;" />
+    </div>
+    <div>
+      <label for="imgTier" style="display:block; font-weight:600; margin-bottom:6px;">Image Quality</label>
+      <select id="imgTier" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        <option value="0.03" selected>Standard 1024px ($0.03/img)</option>
+        <option value="0.09">HD / Photoreal ($0.09/img)</option>
+      </select>
+    </div>
+    <div>
+      <label for="vidSec" style="display:block; font-weight:600; margin-bottom:6px;">Video Seconds / Mo: <span id="vidVal">600</span></label>
+      <input id="vidSec" type="range" min="0" max="10000" step="60" value="600" style="width:100%;" />
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+    <div><span style="color:var(--muted);">Voice / Mo</span><div id="vOut" style="font-size:1.4rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">Images / Mo</span><div id="iOut" style="font-size:1.4rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">Video / Mo ($0.12/s)</span><div id="vidOut" style="font-size:1.4rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">Total Monthly / Annual</span><div id="totOut" style="font-size:1.5rem; font-weight:800; color:var(--accent);">—</div></div>
+  </div>
+
+  <details style="margin-top:14px; color:var(--muted);">
+    <summary style="cursor:pointer; color:var(--accent); font-weight:600;">Show Math &amp; Formula</summary>
+    <div class="card" style="margin-top:8px; font-size:0.9rem;">
+      <code>Monthly Total = (Voice_Min × Voice_Rate) + (Images × Image_Rate) + (Video_Sec × $0.12)</code>
+    </div>
+  </details>
+
+  <article class="card prose" style="margin-top:28px;">
+    <h2>Budgeting Multimodal AI Pipelines</h2>
+    <p>
+      Multimodal workloads scale differently from text APIs: audio bills by the minute, images bill per generation, and video bills per second. Caching repeated TTS audio clips and generating low-res image previews before HD upscaling can cut multimodal spend by 40%–60%.
+    </p>
+    <h2>Frequently Asked Questions</h2>
+    {faqs.map((f) => (
+      <div style="margin-bottom:14px;">
+        <h3>{f.question}</h3>
+        <p>{f.answer}</p>
+      </div>
+    ))}
+  </article>
+
+  <script is:inline>
+    (function () {
+      const vEl = document.getElementById('voiceMin');
+      const vtEl = document.getElementById('voiceTier');
+      const iEl = document.getElementById('imgCount');
+      const itEl = document.getElementById('imgTier');
+      const vidEl = document.getElementById('vidSec');
+      function update() {
+        const v = Number(vEl.value) * Number(vtEl.value);
+        const i = Number(iEl.value) * Number(itEl.value);
+        const vid = Number(vidEl.value) * 0.12;
+        document.getElementById('vVal').textContent = Number(vEl.value).toLocaleString();
+        document.getElementById('iVal').textContent = Number(iEl.value).toLocaleString();
+        document.getElementById('vidVal').textContent = Number(vidEl.value).toLocaleString();
+        document.getElementById('vOut').textContent = '$' + v.toFixed(2);
+        document.getElementById('iOut').textContent = '$' + i.toFixed(2);
+        document.getElementById('vidOut').textContent = '$' + vid.toFixed(2);
+        const tot = v + i + vid;
+        document.getElementById('totOut').textContent = '$' + tot.toFixed(0) + ' / $' + (tot * 12).toFixed(0);
+      }
+      [vEl, vtEl, iEl, itEl, vidEl].forEach((el) => el.addEventListener('input', update));
+      update();
+    })();
+  </script>
+</BaseLayout>

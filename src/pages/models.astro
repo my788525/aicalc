@@ -1,61 +1,79 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import modelsData from '../data/models.json';
+import { MODELS, SITE_LAST_UPDATED } from '../data/models';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
 
-const models = [...modelsData.models].sort((a, b) => a.id.localeCompare(b.id));
-const pairs = [];
-for (let i = 0; i < models.length; i++) {
-  for (let j = i + 1; j < models.length; j++) {
-    pairs.push({
-      slug: `${models[i].id}-vs-${models[j].id}`,
-      label: `${models[i].name} vs ${models[j].name}`
-    });
+const faqs = [
+  {
+    question: 'How often are LLM API prices verified on AICalc.xyz?',
+    answer: 'Every model rate in our catalog is cross-checked against official provider pricing pages (OpenAI, Anthropic, Google Gemini, DeepSeek, and Meta) and stamped with a verification date.'
+  },
+  {
+    question: 'Why does cached input cost 50% to 90% less than standard input?',
+    answer: 'Providers reuse KV-cache states for repeated system prompts, tool schemas, or static documents. Anthropic offers up to 90% cache-read discounts, while OpenAI and Google offer 50%–75% reductions.'
+  },
+  {
+    question: 'Which model offers the lowest cost per 1M tokens for high-volume pipelines?',
+    answer: 'Gemini 2.0 Flash ($0.10/$0.40 per 1M) and GPT-4o mini ($0.15/$0.60 per 1M) lead ultra-low-cost production pipelines, while DeepSeek-V3 ($0.27/$1.10) leads open-weights API economics.'
   }
-}
+];
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'Models', url: 'https://aicalc.xyz/models' }
+  ]),
+  faqSchema(faqs)
+];
 ---
 
 <BaseLayout
-  title="All LLM Models & Pricing Directory (2026) | AICalc.xyz"
-  description="Browse all supported AI models, verified token pricing, context limits, and 45 head-to-head A vs B comparisons."
+  title="Verified LLM API Pricing & Context Window Catalog | AICalc.xyz"
+  description="Single-source-of-truth pricing catalog for GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro, DeepSeek-R1, and Llama 3.3 70B with official provider links."
+  schemas={schemas}
 >
-  <h1 style="font-size:1.8rem; margin-bottom:10px;">Supported LLM Models &amp; Comparisons</h1>
-  <p style="color:var(--muted); margin-bottom:22px;">
-    Verified {modelsData.lastUpdated} from {modelsData.source}.
+  <span class="pill">Verified Catalog · Updated {SITE_LAST_UPDATED}</span>
+  <h1 style="font-size:2rem; margin:12px 0 8px;">LLM API Pricing &amp; Context Window Catalog</h1>
+  <p style="color:var(--muted); max-width:760px; margin-bottom:24px;">
+    Every calculator, comparison, and guide on AICalc.xyz pulls from this canonical pricing table. Rates are shown in USD per 1,000,000 tokens.
   </p>
 
-  <section class="card" style="margin-bottom:24px; overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse; font-size:0.9rem; min-width:600px;">
+  <div class="card table-wrap">
+    <table>
       <thead>
-        <tr style="border-bottom:1px solid var(--border); text-align:left; color:var(--muted);">
-          <th style="padding:10px 8px;">Model</th>
-          <th style="padding:10px 8px;">Provider</th>
-          <th style="padding:10px 8px;">Input / 1M</th>
-          <th style="padding:10px 8px;">Output / 1M</th>
-          <th style="padding:10px 8px;">Context</th>
+        <tr>
+          <th>Model</th>
+          <th>Provider</th>
+          <th>Context</th>
+          <th>Input / 1M</th>
+          <th>Output / 1M</th>
+          <th>Cached Input / 1M</th>
+          <th>Official Source</th>
         </tr>
       </thead>
       <tbody>
-        {models.map((m) => (
-          <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
-            <td style="padding:10px 8px; font-weight:600; color:#fff;">{m.name}</td>
-            <td style="padding:10px 8px; color:var(--muted);">{m.provider}</td>
-            <td style="padding:10px 8px;">${m.inputPer1M.toFixed(2)}</td>
-            <td style="padding:10px 8px;">${m.outputPer1M.toFixed(2)}</td>
-            <td style="padding:10px 8px;">{(m.contextWindow / 1000).toFixed(0)}k</td>
+        {MODELS.map((m) => (
+          <tr>
+            <td><strong>{m.name}</strong><br /><span style="font-size:0.82rem; color:var(--muted);">{m.notes}</span></td>
+            <td>{m.provider}</td>
+            <td>{(m.contextWindow / 1000).toLocaleString()}K</td>
+            <td>${m.inputPer1M.toFixed(3)}</td>
+            <td>${m.outputPer1M.toFixed(2)}</td>
+            <td style="color:var(--green);">${m.cachedInputPer1M.toFixed(3)}</td>
+            <td><a href={m.officialPricingUrl} target="_blank" rel="noopener noreferrer">Official Docs ↗</a></td>
           </tr>
         ))}
       </tbody>
     </table>
-  </section>
+  </div>
 
-  <section class="card">
-    <h2 style="font-size:1.15rem; margin-bottom:12px;">All {pairs.length} Head-to-Head Comparisons</h2>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:8px;">
-      {pairs.map((p) => (
-        <a href={`/compare/${p.slug}`} style="padding:9px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; color:#fff; font-size:0.86rem;">
-          {p.label}
-        </a>
-      ))}
-    </div>
+  <section class="card prose" style="margin-top:28px;">
+    <h2>Frequently Asked Questions</h2>
+    {faqs.map((f) => (
+      <div style="margin-bottom:16px;">
+        <h3>{f.question}</h3>
+        <p>{f.answer}</p>
+      </div>
+    ))}
   </section>
 </BaseLayout>

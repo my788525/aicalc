@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_LAST_UPDATED } from '../../data/models';
+import { webAppSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+const faqs = [
+  {
+    question: 'How much VRAM does a 70B LLM need in Q4_K_M?',
+    answer: 'A 70B model in Q4_K_M (~0.55 GB per billion parameters) requires ~38.5 GB for weights plus ~4–8 GB for KV cache and CUDA overhead, fitting comfortably on a 48GB L40S or dual RTX 4090s.'
+  },
+  {
+    question: 'Why does context length increase VRAM usage?',
+    answer: 'Each active token in the context window stores Key and Value tensors across all attention layers. At 32K–128K context, KV cache can consume 10–40 GB of VRAM.'
+  },
+  {
+    question: 'Can Apple Silicon Unified Memory run large local LLMs?',
+    answer: 'Yes. Mac Studio / MacBook Pro with 64GB–192GB Unified Memory can allocate ~75% of RAM to GPU workloads, making it ideal for 32B–70B quantized models.'
+  },
+  {
+    question: 'What is KV cache quantization (Q8_0 / FP8)?',
+    answer: 'Quantizing the KV cache from FP16 to FP8 or Q8_0 cuts context memory usage by ~50% with minimal perplexity loss.'
+  },
+  {
+    question: 'How much overhead should I reserve for PyTorch/vLLM?',
+    answer: 'Always reserve 1.5 GB to 3.0 GB for CUDA kernels, activation buffers, and runtime fragmentation.'
+  }
+];
+
+const schemas = [
+  webAppSchema({
+    name: 'Local LLM VRAM & GPU Hardware Calculator',
+    url: 'https://aicalc.xyz/calculators/local-llm-vram',
+    description: 'Calculate exact model weights, KV cache, and GPU VRAM requirements for 7B to 405B LLMs.'
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'Local LLM VRAM Calculator', url: 'https://aicalc.xyz/calculators/local-llm-vram' }
+  ]),
+  faqSchema(faqs)
+];
+---
+
+<BaseLayout
+  title="Local LLM VRAM & GPU Hardware Calculator | AICalc.xyz"
+  description="Calculate exact GPU VRAM requirements for local LLMs (7B, 14B, 32B, 70B, 405B) across FP16, Q8_0, Q4_K_M, context length, and batch size."
+  schemas={schemas}
+>
+  <span class="pill">Calculator 2 of 5 · Updated {SITE_LAST_UPDATED}</span>
+  <h1 style="font-size:2rem; margin:12px 0 8px;">Local LLM VRAM &amp; GPU Hardware Calculator</h1>
+  <p style="color:var(--muted); max-width:760px; margin-bottom:20px;">
+    Size model weights, KV cache memory, and runtime overhead before buying or renting GPUs.
+  </p>
+
+  <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+    <div>
+      <label for="paramsSel" style="display:block; font-weight:600; margin-bottom:6px;">Model Parameters (B)</label>
+      <select id="paramsSel" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        <option value="7">7B (Mistral / Qwen)</option>
+        <option value="8" selected>8B (Llama 3.1 8B)</option>
+        <option value="14">14B (Qwen 2.5 14B)</option>
+        <option value="32">32B (Qwen 2.5 / DeepSeek-R1-Distill)</option>
+        <option value="70">70B (Llama 3.3 70B)</option>
+        <option value="405">405B (Llama 3.1 405B)</option>
+      </select>
+    </div>
+    <div>
+      <label for="quantSel" style="display:block; font-weight:600; margin-bottom:6px;">Weight Quantization</label>
+      <select id="quantSel" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        <option value="2.0">FP16 (2.0 B/param)</option>
+        <option value="1.05">Q8_0 (1.05 B/param)</option>
+        <option value="0.58" selected>Q4_K_M (0.58 B/param)</option>
+        <option value="0.50">INT4 / AWQ (0.50 B/param)</option>
+      </select>
+    </div>
+    <div>
+      <label for="ctxSel" style="display:block; font-weight:600; margin-bottom:6px;">Context Length</label>
+      <select id="ctxSel" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        <option value="4096">4K tokens</option>
+        <option value="8192" selected>8K tokens</option>
+        <option value="32768">32K tokens</option>
+        <option value="65536">64K tokens</option>
+        <option value="131072">128K tokens</option>
+      </select>
+    </div>
+    <div>
+      <label for="kvSel" style="display:block; font-weight:600; margin-bottom:6px;">KV Cache Precision</label>
+      <select id="kvSel" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        <option value="2">FP16 (Standard)</option>
+        <option value="1" selected>FP8 / Q8_0 (50% savings)</option>
+      </select>
+    </div>
+    <div>
+      <label for="batchInput" style="display:block; font-weight:600; margin-bottom:6px;">Concurrent Batch Size: <span id="batchVal">1</span></label>
+      <input id="batchInput" type="range" min="1" max="16" value="1" style="width:100%;" />
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+    <div><span style="color:var(--muted);">Model Weights</span><div id="wOut" style="font-size:1.5rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">KV Cache</span><div id="kvOut" style="font-size:1.5rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">Runtime Overhead</span><div id="ohOut" style="font-size:1.5rem; font-weight:700;">2.0 GB</div></div>
+    <div><span style="color:var(--muted);">Total VRAM Required</span><div id="totOut" style="font-size:1.65rem; font-weight:800; color:var(--accent);">—</div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <strong>Recommended Hardware Tier:</strong> <span id="hwRec" style="color:var(--green); font-weight:600;">—</span>
+  </div>
+
+  <details style="margin-top:14px; color:var(--muted);">
+    <summary style="cursor:pointer; color:var(--accent); font-weight:600;">Show Math &amp; Formula</summary>
+    <div class="card" style="margin-top:8px; font-size:0.9rem;">
+      <code>Total VRAM (GB) = (ParamsB × BytesPerParam) + (Batch × ContextTokens × 0.00018 × (ParamsB/70) × KVBytes) + 2.0 GB</code>
+    </div>
+  </details>
+
+  <article class="card prose" style="margin-top:28px;">
+    <h2>Understanding Local LLM Memory Sizing</h2>
+    <p>
+      Running open-weights models locally requires fitting three distinct components into GPU VRAM: static model weights, dynamic KV cache for active context, and CUDA/vLLM runtime overhead. A 70B model in Q4_K_M uses ~40.6 GB for weights alone—meaning a single 24GB RTX 4090 cannot hold it without offloading layers to system RAM, which slashes token generation speed.
+    </p>
+    <h3>Worked Example: 32B Model at 32K Context</h3>
+    <p>
+      A 32B model in Q4_K_M (~18.6 GB weights) with 32K context in FP8 KV cache (~2.7 GB) plus 2.0 GB overhead totals <strong>23.3 GB VRAM</strong>, fitting on a single 24GB RTX 4090 or 32GB RTX 5090.
+    </p>
+    <h2>Frequently Asked Questions</h2>
+    {faqs.map((f) => (
+      <div style="margin-bottom:14px;">
+        <h3>{f.question}</h3>
+        <p>{f.answer}</p>
+      </div>
+    ))}
+  </article>
+
+  <script is:inline>
+    (function () {
+      const pEl = document.getElementById('paramsSel');
+      const qEl = document.getElementById('quantSel');
+      const cEl = document.getElementById('ctxSel');
+      const kEl = document.getElementById('kvSel');
+      const bEl = document.getElementById('batchInput');
+      function update() {
+        const p = Number(pEl.value);
+        const q = Number(qEl.value);
+        const c = Number(cEl.value);
+        const k = Number(kEl.value);
+        const b = Number(bEl.value);
+        document.getElementById('batchVal').textContent = b;
+        const weights = p * q;
+        const kv = b * c * 0.00018 * (p / 70) * (k / 2) * 2;
+        const oh = 2.0;
+        const tot = weights + kv + oh;
+        document.getElementById('wOut').textContent = weights.toFixed(1) + ' GB';
+        document.getElementById('kvOut').textContent = kv.toFixed(1) + ' GB';
+        document.getElementById('totOut').textContent = tot.toFixed(1) + ' GB';
+        let hw = 'RTX 4060 Ti 16GB / Apple Silicon 24GB';
+        if (tot > 16 && tot <= 24) hw = 'RTX 4090 24GB / Apple Silicon 36GB';
+        else if (tot > 24 && tot <= 48) hw = 'L40S 48GB / Dual RTX 4090 / Mac Studio 64GB';
+        else if (tot > 48 && tot <= 80) hw = 'A100 80GB / H100 80GB / Mac Studio 128GB';
+        else if (tot > 80) hw = 'Multi-GPU Cluster (2x–8x H100 80GB)';
+        document.getElementById('hwRec').textContent = hw;
+      }
+      [pEl, qEl, cEl, kEl, bEl].forEach((el) => el.addEventListener('input', update));
+      update();
+    })();
+  </script>
+</BaseLayout>

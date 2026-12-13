@@ -1,48 +1,42 @@
 import type { APIRoute } from 'astro';
-import modelsData from '../data/models.json';
-import pseo from '../data/pseo.json';
+import { FLAGSHIP_COMPARE_SLUGS, SITE_LAST_UPDATED } from '../data/models';
 
 export const GET: APIRoute = () => {
   const base = 'https://aicalc.xyz';
-  const lastmod = modelsData.lastUpdated;
-  const staticPaths = [
+  const lastmod = SITE_LAST_UPDATED;
+
+  const corePages = [
     '/',
-    '/llm-cost-calculator',
-    '/vram-calculator',
-    '/gpu-breakeven-calculator',
-    '/multimodal-cost-calculator',
+    '/calculators/local-llm-vram',
+    '/calculators/gpu-vs-api-breakeven',
+    '/calculators/ai-saas-margin',
+    '/calculators/ai-media-cost',
     '/models',
     '/guides',
-    '/guides/llm-api-pricing-comparison-2026',
+    '/guides/llm-api-pricing-comparison',
     '/guides/prompt-caching-batch-api-savings',
     '/guides/self-hosted-gpu-vs-cloud-api-breakeven',
-    '/blog/llm-prompt-caching-cost-savings',
-    '/blog/how-to-calculate-vram-for-llm',
-    '/blog/self-hosting-llm-vs-api-cost',
-    '/blog/ai-voice-agent-cost-per-minute',
-    '/blog/cheapest-llm-api-pricing-comparison',
-    '/methodology',
+    '/guides/local-llm-vram-requirements-explained',
+    '/guides/ai-saas-unit-economics-gross-margin',
+    '/guides/rag-vs-long-context-cost-analysis',
+    '/guides/ai-agent-multi-turn-token-explosion',
+    '/guides/llm-tokenization-billing-guide',
+    '/guides/model-routing-cascade-cost-reduction',
+    '/guides/ai-voice-video-image-budgeting-guide',
     '/about',
-    '/privacy'
+    '/methodology',
+    '/privacy',
+    '/terms',
+    '/disclaimer',
+    '/contact'
   ];
 
-  const models = [...modelsData.models].sort((a, b) => a.id.localeCompare(b.id));
-  const comparePaths: string[] = [];
-  for (let i = 0; i < models.length; i++) {
-    for (let j = i + 1; j < models.length; j++) {
-      comparePaths.push(`/compare/${models[i].id}-vs-${models[j].id}`);
-    }
-  }
+  const comparePages = FLAGSHIP_COMPARE_SLUGS.map((slug) => `/compare/${slug}`);
 
-  const pseoPaths = [
-    ...pseo.canIRun.map((p) => `/can-i-run/${p.slug}`),
-    ...pseo.pricing.map((p) => `/pricing/${p.slug}`),
-    ...pseo.useCases.map((p) => `/use-cases/${p.slug}`)
-  ];
-
-  const urls = [...staticPaths, ...comparePaths, ...pseoPaths]
+  const urls = [...corePages, ...comparePages]
     .map(
-      (p) => `  <url>\n    <loc>${base}${p}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
+      (p) =>
+        `  <url>\n    <loc>${base}${p === '/' ? '/' : p}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
     )
     .join('\n');
 

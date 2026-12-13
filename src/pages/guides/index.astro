@@ -1,44 +1,32 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GUIDES } from '../../data/guides';
+import { breadcrumbSchema } from '../../lib/schema';
 ---
 
 <BaseLayout
-  title="LLM FinOps & AI Cost Optimization Guides (2026) | AICalc.xyz"
-  description="In-depth, source-backed guides on 2026 LLM API pricing, prompt caching, batch APIs, and self-hosted GPU break-even math."
+  title="AI FinOps & Compute Engineering Guides | AICalc.xyz"
+  description="10 math-driven technical guides covering LLM API pricing, prompt caching, local VRAM sizing, GPU break-even, and AI SaaS gross margins."
+  schemas={[
+    breadcrumbSchema([
+      { name: 'Home', url: 'https://aicalc.xyz/' },
+      { name: 'Guides', url: 'https://aicalc.xyz/guides' }
+    ])
+  ]}
 >
-  <section class="card" style="margin-bottom:20px;">
-    <p style="font-size:0.82rem; color:var(--accent-2); font-weight:700; margin-bottom:6px;">UPDATED: DEC 12, 2026 • FINOPS PLAYBOOKS</p>
-    <h1 style="font-size:clamp(1.6rem, 3vw, 2.2rem); margin:0 0 10px;">AI Cost &amp; LLM FinOps Guides</h1>
-    <p style="color:var(--muted); font-size:0.95rem; line-height:1.6;">
-      Practical, math-driven playbooks built from primary pricing docs (OpenAI, Anthropic, Google Gemini, DeepSeek, and RunPod).
-      Pair these guides with our <a href="/" style="color:var(--accent);">interactive LLM cost calculator</a> and
-      <a href="/models" style="color:var(--accent);">live model pricing table</a>.
-    </p>
-  </section>
+  <span class="pill">10 Technical Playbooks</span>
+  <h1 style="font-size:2rem; margin:12px 0 8px;">AI FinOps &amp; Compute Guides</h1>
+  <p style="color:var(--muted); max-width:760px; margin-bottom:24px;">
+    Practical, math-driven playbooks built from verified primary provider pricing and real production unit economics.
+  </p>
 
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
-    <a href="/guides/llm-api-pricing-comparison-2026" class="card" style="display:block; color:inherit; text-decoration:none;">
-      <span style="font-size:0.78rem; color:var(--accent-2); font-weight:700;">PRICING BENCHMARK</span>
-      <h2 style="font-size:1.15rem; margin:8px 0;">2026 LLM API Pricing Comparison: OpenAI vs Claude vs Gemini vs DeepSeek</h2>
-      <p style="color:var(--muted); font-size:0.9rem; line-height:1.55;">
-        Side-by-side per-million-token rates, hidden thinking token traps, and long-context tier multipliers.
-      </p>
-    </a>
-
-    <a href="/guides/prompt-caching-batch-api-savings" class="card" style="display:block; color:inherit; text-decoration:none;">
-      <span style="font-size:0.78rem; color:var(--accent-2); font-weight:700;">COST REDUCTION</span>
-      <h2 style="font-size:1.15rem; margin:8px 0;">Prompt Caching &amp; Batch APIs: How to Cut Bills by 50%–90%</h2>
-      <p style="color:var(--muted); font-size:0.9rem; line-height:1.55;">
-        Cache write multipliers, TTL expiration math, and worked RAG examples across all four major providers.
-      </p>
-    </a>
-
-    <a href="/guides/self-hosted-gpu-vs-cloud-api-breakeven" class="card" style="display:block; color:inherit; text-decoration:none;">
-      <span style="font-size:0.78rem; color:var(--accent-2); font-weight:700;">INFRASTRUCTURE</span>
-      <h2 style="font-size:1.15rem; margin:8px 0;">Self-Hosted GPU vs Cloud API: 2026 Break-Even Analysis</h2>
-      <p style="color:var(--muted); font-size:0.9rem; line-height:1.55;">
-        When renting H100/A100 GPUs on RunPod beats per-token API pricing—and when it loses money.
-      </p>
-    </a>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+    {GUIDES.map((g) => (
+      <a href={`/guides/${g.slug}`} class="card" style="display:block;">
+        <span style="font-size:0.8rem; color:var(--accent);">Updated {g.dateModified}</span>
+        <h2 style="font-size:1.15rem; margin:8px 0; color:#fff;">{g.title}</h2>
+        <p style="color:var(--muted); font-size:0.92rem; margin:0;">{g.description}</p>
+      </a>
+    ))}
   </div>
 </BaseLayout>

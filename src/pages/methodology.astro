@@ -1,24 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import modelsData from '../data/models.json';
+import { SITE_LAST_UPDATED } from '../data/models';
 ---
+
 <BaseLayout
-  title="Pricing Methodology & Data Sources | AICalc.xyz"
-  description="How AICalc.xyz calculates monthly LLM API bills, prompt caching discounts, and self-hosted GPU break-even points."
+  title="Methodology & Formulas | AICalc.xyz"
+  description="Exact mathematical formulas, assumptions, and changelog for all 5 AICalc.xyz FinOps calculators."
 >
-  <article class="card" style="max-width:780px;">
-    <h1 style="font-size:1.8rem; margin-bottom:12px;">Pricing Methodology &amp; Verification</h1>
-    <p style="color:var(--muted); margin-bottom:14px;">Last Verified: {modelsData.lastUpdated}</p>
-    <p style="margin-bottom:12px;">
-      AICalc.xyz calculates estimated monthly and annual LLM API costs using official per-million-token rates published by OpenAI, Anthropic, Google, DeepSeek, xAI, and Meta open-weight inference providers.
+  <article class="card prose">
+    <span class="pill">Verified: {SITE_LAST_UPDATED}</span>
+    <h1 style="font-size:2rem; margin:12px 0;">Methodology &amp; Formulas</h1>
+    <p>
+      Every calculator on AICalc.xyz uses transparent, deterministic equations executed locally in your browser. Below are the exact formulas powering our 5-tool suite.
     </p>
-    <h2 style="font-size:1.15rem; margin:18px 0 8px;">Formula</h2>
-    <p style="color:var(--muted); margin-bottom:12px;">
-      <code>Monthly Cost = (Input_M × (1 - CacheRate) × InputRate) + (Input_M × CacheRate × CachedRate) + (Output_M × OutputRate)</code>
-    </p>
-    <h2 style="font-size:1.15rem; margin:18px 0 8px;">Affiliate &amp; Editorial Independence</h2>
-    <p style="color:var(--muted);">
-      Some outbound links to cloud GPU or API routing platforms may earn a referral commission at no extra cost to you. Pricing rankings are strictly sorted by mathematical cost.
-    </p>
+
+    <h2>1. LLM API &amp; Token Cost</h2>
+    <p><code>Monthly Cost = (Req × InTok / 1e6) × ((1 - CacheHit) × InRate + CacheHit × CacheRate) + (Req × OutTok / 1e6) × OutRate</code></p>
+
+    <h2>2. Local LLM VRAM &amp; KV Cache</h2>
+    <p><code>Total VRAM (GB) = (ParamsB × BytesPerParam) + (Batch × ContextTokens × 0.00018 × (ParamsB / 70) × KVBytes) + 2.0 GB</code></p>
+
+    <h2>3. GPU vs. Cloud API Break-Even</h2>
+    <p><code>Break-Even Volume (1M tokens) = (GPU_Hourly_Rate × GPU_Count × 730) / Blended_API_Rate_Per_1M</code></p>
+
+    <h2>4. AI SaaS Gross Margin</h2>
+    <p><code>Gross Margin % = ((Seat_Price - (AI_COGS + Non_AI_Infra)) / Seat_Price) × 100</code></p>
+
+    <h2>5. AI Voice, Image &amp; Video Budget</h2>
+    <p><code>Monthly Budget = (Voice_Min × Voice_Rate) + (Images × Image_Rate) + (Video_Sec × $0.12)</code></p>
+
+    <h2>Changelog</h2>
+    <ul>
+      <li><strong>{SITE_LAST_UPDATED}:</strong> Centralized verified 10-model catalog, expanded to 5-tool FinOps suite, added 10 deep technical guides, and quarantined thin comparison pages.</li>
+    </ul>
   </article>
 </BaseLayout>

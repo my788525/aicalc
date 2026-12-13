@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GUIDES, type GuideEntry } from '../../data/guides';
+import { MODELS } from '../../data/models';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide }
+  }));
+}
+
+const { guide } = Astro.props as { guide: GuideEntry };
+const url = `https://aicalc.xyz/guides/${guide.slug}`;
+
+const schemas = [
+  articleSchema({
+    headline: guide.title,
+    description: guide.description,
+    url,
+    datePublished: guide.datePublished,
+    dateModified: guide.dateModified
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'Guides', url: 'https://aicalc.xyz/guides' },
+    { name: guide.title, url }
+  ]),
+  faqSchema(guide.faqs)
+];
+---
+
+<BaseLayout
+  title={`${guide.title} | AICalc.xyz`}
+  description={guide.description}
+  schemas={schemas}
+>
+  <span class="pill">Technical FinOps Guide · Updated {guide.dateModified}</span>
+  <h1 style="font-size:2rem; margin:12px 0 10px;">{guide.title}</h1>
+  <p style="color:#e5e7eb; font-size:1.05rem; max-width:780px; margin-bottom:20px;">
+    {guide.summary}
+  </p>
+
+  <div class="card" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <span>Run your own numbers with verified 2026 rates:</span>
+    <a href={guide.calcUrl} class="pill" style="font-size:0.9rem;">{guide.calcLabel}</a>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <strong style="display:block; margin-bottom:10px;">{guide.svgCaption}</strong>
+    <svg viewBox="0 0 600 150" style="width:100%; max-width:600px; height:auto; display:block;" aria-label={guide.svgCaption}>
+      <rect x="20" y="25" width="460" height="22" rx="4" fill="#38bdf8" />
+      <text x="490" y="41" fill="#e5e7eb" font-size="12">Baseline (100%)</text>
+      <rect x="20" y="65" width="230" height="22" rx="4" fill="#818cf8" />
+      <text x="260" y="81" fill="#e5e7eb" font-size="12">Cached / Routed (-50%)</text>
+      <rect x="20" y="105" width="90" height="22" rx="4" fill="#34d399" />
+      <text x="120" y="121" fill="#34d399" font-size="12" font-weight="bold">Optimized Tier (-80%)</text>
+    </svg>
+  </div>
+
+  <article class="card prose">
+    {guide.sections.map((sec) => (
+      <section>
+        <h2>{sec.heading}</h2>
+        {sec.body.map((p) => (
+          <p>{p}</p>
+        ))}
+      </section>
+    ))}
+
+    <h2>Verified Model Reference Table</h2>
+    <div class="table-wrap" style="margin:14px 0 22px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Provider</th>
+            <th>Input / 1M</th>
+            <th>Output / 1M</th>
+            <th>Cached / 1M</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MODELS.slice(0, 6).map((m) => (
+            <tr>
+              <td><strong>{m.name}</strong></td>
+              <td>{m.provider}</td>
+              <td>${m.inputPer1M.toFixed(2)}</td>
+              <td>${m.outputPer1M.toFixed(2)}</td>
+              <td style="color:var(--green);">${m.cachedInputPer1M.toFixed(3)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    {guide.faqs.map((f) => (
+      <div style="margin-bottom:14px;">
+        <h3>{f.question}</h3>
+        <p>{f.answer}</p>
+      </div>
+    ))}
+  </article>
+</BaseLayout>

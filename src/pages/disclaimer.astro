@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_LAST_UPDATED } from '../data/models';
+---
+
+<BaseLayout
+  title="Disclaimer | AICalc.xyz"
+  description="Independent educational and FinOps estimation disclaimer for AICalc.xyz."
+>
+  <article class="card prose">
+    <span class="pill">Updated: {SITE_LAST_UPDATED}</span>
+    <h1 style="font-size:2rem; margin:12px 0;">Disclaimer</h1>
+    <p>
+      <strong>AICalc.xyz</strong> is an independent educational and AI FinOps estimation tool. We are not affiliated with, endorsed by, or sponsored by OpenAI, Anthropic, Google, DeepSeek, Meta, NVIDIA, or any cloud GPU provider.
+    </p>
+    <p>
+      All API token costs, prompt-cache discounts, VRAM sizing estimates, and GPU break-even projections are approximations based on published list rates. Actual provider invoices may differ due to regional taxes, enterprise volume discounts, rate-tier thresholds, or tokenizer differences across languages and JSON payloads.
+    </p>
+    <p>
+      Always verify final production pricing directly on your provider's official billing dashboard before committing infrastructure budgets.
+    </p>
+  </article>
+</BaseLayout>

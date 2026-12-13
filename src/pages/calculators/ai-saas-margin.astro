@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MODELS, SITE_LAST_UPDATED } from '../../data/models';
+import { webAppSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+const faqs = [
+  {
+    question: 'What is a healthy gross margin for an AI SaaS product?',
+    answer: 'B2B AI SaaS products should target >= 75% gross margin to leave room for R&D, sales, and support. Margins below 55% indicate underwater unit economics.'
+  },
+  {
+    question: 'How do power users collapse AI SaaS margins?',
+    answer: 'Under flat-rate $20/seat pricing, the top 5% of users often generate 10x–20x more tokens than average, turning their seats negative-margin.'
+  },
+  {
+    question: 'How can I protect AI SaaS gross margins?',
+    answer: 'Use model routing (sending simple queries to Gemini 2.0 Flash or GPT-4o mini), enable prompt caching, and set soft monthly token caps.'
+  },
+  {
+    question: 'Should non-AI hosting costs be included in COGS?',
+    answer: 'Yes. Include vector database, auth, and bandwidth costs per active user alongside LLM API COGS.'
+  },
+  {
+    question: 'What tier price is recommended if my margin is below 75%?',
+    answer: 'Divide your total per-user COGS by 0.25 to find the minimum seat price needed for a 75% gross margin.'
+  }
+];
+
+const schemas = [
+  webAppSchema({
+    name: 'AI SaaS Pricing & Gross Margin Calculator',
+    url: 'https://aicalc.xyz/calculators/ai-saas-margin',
+    description: 'Calculate AI COGS per seat, gross margin %, and recommended SaaS tier pricing.'
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'AI SaaS Margin Calculator', url: 'https://aicalc.xyz/calculators/ai-saas-margin' }
+  ]),
+  faqSchema(faqs)
+];
+---
+
+<BaseLayout
+  title="AI SaaS Pricing & Gross Margin Calculator | AICalc.xyz"
+  description="Model AI SaaS unit economics, per-seat LLM COGS, gross margin percentage, and recommended subscription pricing."
+  schemas={schemas}
+>
+  <span class="pill">Calculator 4 of 5 · Updated {SITE_LAST_UPDATED}</span>
+  <h1 style="font-size:2rem; margin:12px 0 8px;">AI SaaS Pricing &amp; Gross Margin Calculator</h1>
+  <p style="color:var(--muted); max-width:760px; margin-bottom:20px;">
+    Prevent power-user margin collapse by modeling per-seat token COGS against your subscription price.
+  </p>
+
+  <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+    <div>
+      <label for="seatPrice" style="display:block; font-weight:600; margin-bottom:6px;">Seat Price ($/mo): <span id="seatVal">$29</span></label>
+      <input id="seatPrice" type="range" min="5" max="200" step="1" value="29" style="width:100%;" />
+    </div>
+    <div>
+      <label for="qPerDay" style="display:block; font-weight:600; margin-bottom:6px;">Queries / User / Day: <span id="qVal">30</span></label>
+      <input id="qPerDay" type="range" min="1" max="200" step="1" value="30" style="width:100%;" />
+    </div>
+    <div>
+      <label for="tokIn" style="display:block; font-weight:600; margin-bottom:6px;">Avg Input Tokens: <span id="inVal">2,000</span></label>
+      <input id="tokIn" type="range" min="200" max="20000" step="200" value="2000" style="width:100%;" />
+    </div>
+    <div>
+      <label for="tokOut" style="display:block; font-weight:600; margin-bottom:6px;">Avg Output Tokens: <span id="outVal">500</span></label>
+      <input id="tokOut" type="range" min="100" max="4000" step="50" value="500" style="width:100%;" />
+    </div>
+    <div>
+      <label for="modelSel" style="display:block; font-weight:600; margin-bottom:6px;">Model</label>
+      <select id="modelSel" style="width:100%; padding:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:8px;">
+        {MODELS.map((m) => (
+          <option value={`${m.inputPer1M}|${m.outputPer1M}`}>{m.name} (${m.inputPer1M}/${m.outputPer1M})</option>
+        ))}
+      </select>
+    </div>
+    <div>
+      <label for="infraCost" style="display:block; font-weight:600; margin-bottom:6px;">Non-AI Infra / User ($/mo): <span id="infraVal">$1.50</span></label>
+      <input id="infraCost" type="range" min="0" max="10" step="0.5" value="1.5" style="width:100%;" />
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+    <div><span style="color:var(--muted);">AI COGS / Seat</span><div id="cogsOut" style="font-size:1.5rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">Gross Margin %</span><div id="gmOut" style="font-size:1.65rem; font-weight:800;">—</div></div>
+    <div><span style="color:var(--muted);">Margin Health</span><div id="statusOut" style="font-size:1.25rem; font-weight:700;">—</div></div>
+    <div><span style="color:var(--muted);">Price for 75% Margin</span><div id="recOut" style="font-size:1.5rem; font-weight:700; color:var(--accent);">—</div></div>
+  </div>
+
+  <details style="margin-top:14px; color:var(--muted);">
+    <summary style="cursor:pointer; color:var(--accent); font-weight:600;">Show Math &amp; Formula</summary>
+    <div class="card" style="margin-top:8px; font-size:0.9rem;">
+      <code>Gross Margin % = ((Seat_Price - (AI_COGS + Infra_COGS)) / Seat_Price) × 100</code>
+    </div>
+  </details>
+
+  <article class="card prose" style="margin-top:28px;">
+    <h2>Protecting AI SaaS Unit Economics</h2>
+    <p>
+      Unlike traditional SaaS where marginal compute per user is pennies, AI SaaS products incur meaningful variable COGS on every query. If a $29/month user runs 30 queries/day on a frontier model, AI COGS can easily exceed $12–$18/month, compressing gross margin below 40%.
+    </p>
+    <h2>Frequently Asked Questions</h2>
+    {faqs.map((f) => (
+      <div style="margin-bottom:14px;">
+        <h3>{f.question}</h3>
+        <p>{f.answer}</p>
+      </div>
+    ))}
+  </article>
+
+  <script is:inline>
+    (function () {
+      const sEl = document.getElementById('seatPrice');
+      const qEl = document.getElementById('qPerDay');
+      const iEl = document.getElementById('tokIn');
+      const oEl = document.getElementById('tokOut');
+      const mEl = document.getElementById('modelSel');
+      const infEl = document.getElementById('infraCost');
+      function update() {
+        const seat = Number(sEl.value);
+        const q = Number(qEl.value);
+        const tIn = Number(iEl.value);
+        const tOut = Number(oEl.value);
+        const [rIn, rOut] = mEl.value.split('|').map(Number);
+        const infra = Number(infEl.value);
+        document.getElementById('seatVal').textContent = '$' + seat;
+        document.getElementById('qVal').textContent = q;
+        document.getElementById('inVal').textContent = tIn.toLocaleString();
+        document.getElementById('outVal').textContent = tOut.toLocaleString();
+        document.getElementById('infraVal').textContent = '$' + infra.toFixed(2);
+        const aiCogs = ((q * 30 * tIn) / 1e6) * rIn + ((q * 30 * tOut) / 1e6) * rOut;
+        const totCogs = aiCogs + infra;
+        const gm = ((seat - totCogs) / seat) * 100;
+        const rec = totCogs / 0.25;
+        document.getElementById('cogsOut').textContent = '$' + aiCogs.toFixed(2);
+        const gmEl = document.getElementById('gmOut');
+        gmEl.textContent = gm.toFixed(1) + '%';
+        const stEl = document.getElementById('statusOut');
+        if (gm >= 75) {
+          gmEl.style.color = 'var(--green)';
+          stEl.style.color = 'var(--green)';
+          stEl.textContent = 'Healthy (>= 75%)';
+        } else if (gm >= 55) {
+          gmEl.style.color = 'var(--amber)';
+          stEl.style.color = 'var(--amber)';
+          stEl.textContent = 'Tight (55–74%)';
+        } else {
+          gmEl.style.color = 'var(--red)';
+          stEl.style.color = 'var(--red)';
+          stEl.textContent = 'Underwater (< 55%)';
+        }
+        document.getElementById('recOut').textContent = '$' + Math.ceil(rec) + '/mo';
+      }
+      [sEl, qEl, iEl, oEl, mEl, infEl].forEach((el) => el.addEventListener('input', update));
+      update();
+    })();
+  </script>
+</BaseLayout>

@@ -1,185 +1,137 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import modelsData from '../../data/models.json';
+import { MODELS, FLAGSHIP_COMPARE_SLUGS, type AIModel } from '../../data/models';
+import { breadcrumbSchema, faqSchema } from '../../lib/schema';
 
 export function getStaticPaths() {
-  const models = [...modelsData.models].sort((a, b) => a.id.localeCompare(b.id));
-  const paths = [];
-  for (let i = 0; i < models.length; i++) {
-    for (let j = i + 1; j < models.length; j++) {
-      const mA = models[i];
-      const mB = models[j];
+  const sorted = [...MODELS].sort((a, b) => a.id.localeCompare(b.id));
+  const paths: { params: { slug: string }; props: { a: AIModel; b: AIModel } }[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    for (let j = i + 1; j < sorted.length; j++) {
       paths.push({
-        params: { slug: `${mA.id}-vs-${mB.id}` },
-        props: { mA, mB, allModels: models }
+        params: { slug: `${sorted[i].id}-vs-${sorted[j].id}` },
+        props: { a: sorted[i], b: sorted[j] }
       });
     }
   }
   return paths;
 }
 
-const { mA, mB, allModels } = Astro.props;
-const lastUpdated = modelsData.lastUpdated;
+const { a, b } = Astro.props;
+const slug = Astro.params.slug ?? '';
+const isFlagship = (FLAGSHIP_COMPARE_SLUGS as readonly string[]).includes(slug);
 
-// Blended 3:1 input:output cost per 1M tokens for quick comparison
-const blendedA = (mA.inputPer1M * 0.75 + mA.outputPer1M * 0.25);
-const blendedB = (mB.inputPer1M * 0.75 + mB.outputPer1M * 0.25);
-const cheaper = blendedA <= blendedB ? mA : mB;
-const pricier = blendedA <= blendedB ? mB : mA;
-const savingsPct = Math.round(((Math.max(blendedA, blendedB) - Math.min(blendedA, blendedB)) / Math.max(blendedA, blendedB)) * 100);
+function monthlyCost(m: AIModel, reqs: number, inTok: number, outTok: number, cacheHit = 0.5) {
+  const inM = (reqs * inTok) / 1_000_000;
+  const outM = (reqs * outTok) / 1_000_000;
+  const effIn = inM * (1 - cacheHit) * m.inputPer1M + inM * cacheHit * m.cachedInputPer1M;
+  return effIn + outM * m.outputPer1M;
+}
 
-const related = allModels
-  .filter((m) => m.id !== mA.id && m.id !== mB.id)
-  .slice(0, 4)
-  .map((m) => {
-    const [first, second] = [mA.id, m.id].sort();
-    return {
-      slug: `${first}-vs-${second}`,
-      label: `${mA.name} vs ${m.name}`
-    };
-  });
+const chatA = monthlyCost(a, 100_000, 1200, 300, 0.5);
+const chatB = monthlyCost(b, 100_000, 1200, 300, 0.5);
+const ragA = monthlyCost(a, 50_000, 6000, 500, 0.3);
+const ragB = monthlyCost(b, 50_000, 6000, 500, 0.3);
+const agentA = monthlyCost(a, 20_000, 12000, 1500, 0.7);
+const agentB = monthlyCost(b, 20_000, 12000, 1500, 0.7);
 
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: `${mA.name} vs ${mB.name}: 2026 API Pricing, Context & Cost Comparison`,
-  dateModified: lastUpdated,
-  author: {
-    '@type': 'Organization',
-    name: 'AICalc.xyz Editorial Team'
+const faqs = [
+  {
+    question: `Is ${a.name} cheaper than ${b.name} for customer support chatbots?`,
+    answer: `For 100,000 monthly support turns (1,200 input / 300 output tokens at 50% cache hit), ${a.name} costs $${chatA.toFixed(2)}/mo while ${b.name} costs $${chatB.toFixed(2)}/mo.`
+  },
+  {
+    question: `How do ${a.name} and ${b.name} compare on prompt caching?`,
+    answer: `${a.name} charges $${a.cachedInputPer1M.toFixed(3)}/1M cached input tokens versus ${b.name} at $${b.cachedInputPer1M.toFixed(3)}/1M. High-cache agent loops amplify this spread.`
+  },
+  {
+    question: `Which model has the larger context window: ${a.name} or ${b.name}?`,
+    answer: `${a.name} supports ${(a.contextWindow / 1000).toLocaleString()}K tokens while ${b.name} supports ${(b.contextWindow / 1000).toLocaleString()}K tokens.`
+  },
+  {
+    question: `Which model should I choose for RAG document Q&A?`,
+    answer: `At 50,000 RAG queries/month (6,000 input / 500 output tokens), ${ragA < ragB ? a.name : b.name} is more cost-effective at $${Math.min(ragA, ragB).toFixed(2)}/mo.`
+  },
+  {
+    question: `Can I model custom token volumes for ${a.name} vs ${b.name}?`,
+    answer: `Yes. Use the interactive LLM API & Token Cost Calculator on our homepage to adjust request volume, input/output ratios, and cache hit rates.`
   }
-};
+];
+
+const schemas = isFlagship
+  ? [
+      breadcrumbSchema([
+        { name: 'Home', url: 'https://aicalc.xyz/' },
+        { name: 'Models', url: 'https://aicalc.xyz/models' },
+        { name: `${a.name} vs ${b.name}`, url: `https://aicalc.xyz/compare/${slug}` }
+      ]),
+      faqSchema(faqs)
+    ]
+  : [];
 ---
 
 <BaseLayout
-  title={`${mA.name} vs ${mB.name}: 2026 API Cost & Spec Comparison | AICalc.xyz`}
-  description={`Compare ${mA.name} ($${mA.inputPer1M}/$${mA.outputPer1M}) vs ${mB.name} ($${mB.inputPer1M}/$${mB.outputPer1M}). Interactive monthly bill calculator and workload verdict.`}
-  schema={schema}
+  title={`${a.name} vs ${b.name}: API Pricing, Caching & Workload Cost | AICalc.xyz`}
+  description={`Side-by-side FinOps cost comparison of ${a.name} (${a.provider}) vs ${b.name} (${b.provider}) across chatbot, RAG, and coding agent workloads.`}
+  noindex={!isFlagship}
+  schemas={schemas}
 >
-  <nav style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">
-    <a href="/">Calculator</a> / <a href="/models">Models</a> / <span>{mA.name} vs {mB.name}</span>
-  </nav>
-
-  <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); line-height:1.25; margin-bottom:10px;">
-    {mA.name} vs {mB.name} (2026 Cost &amp; Spec Comparison)
-  </h1>
-  <p style="color:var(--muted); margin-bottom:22px; font-size:0.95rem;">
-    Verified <strong>{lastUpdated}</strong>. On a typical 3:1 input-to-output workload, <strong>{cheaper.name}</strong> is <strong>{savingsPct}% cheaper</strong> than {pricier.name}.
+  <span class="pill">{isFlagship ? 'Flagship FinOps Comparison' : 'Model Comparison'}</span>
+  <h1 style="font-size:2rem; margin:12px 0 8px;">{a.name} vs {b.name}: API Cost &amp; Workload Breakdown</h1>
+  <p style="color:var(--muted); max-width:780px;">
+    Comparing {a.provider}’s <strong>{a.name}</strong> against {b.provider}’s <strong>{b.name}</strong> using verified per-1M-token rates.
   </p>
 
-  <!-- Interactive A vs B Cost Slider -->
-  <section class="card" style="margin-bottom:24px;">
-    <h2 style="font-size:1.1rem; margin-bottom:12px;">Interactive Monthly Cost Simulator</h2>
-    <div style="margin-bottom:16px;">
-      <label for="abReq" style="display:block; font-size:0.88rem; color:var(--muted); margin-bottom:6px;">
-        Monthly Requests (assuming 1,500 input + 500 output tokens/req): <strong id="abReqVal" style="color:#fff;">100,000</strong>
-      </label>
-      <input id="abReq" type="range" min="10000" max="2000000" step="10000" value="100000" style="width:100%;" />
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-      <div style="background:var(--surface-2); padding:16px; border-radius:8px; border:1px solid var(--border);">
-        <div style="font-size:0.85rem; color:var(--muted);">{mA.provider}</div>
-        <div style="font-size:1.15rem; font-weight:700; color:#fff;">{mA.name}</div>
-        <div id="costA" style="font-size:1.5rem; font-weight:800; color:var(--accent); margin-top:6px;">$--/mo</div>
-      </div>
-      <div style="background:var(--surface-2); padding:16px; border-radius:8px; border:1px solid var(--border);">
-        <div style="font-size:0.85rem; color:var(--muted);">{mB.provider}</div>
-        <div style="font-size:1.15rem; font-weight:700; color:#fff;">{mB.name}</div>
-        <div id="costB" style="font-size:1.5rem; font-weight:800; color:var(--accent-2); margin-top:6px;">$--/mo</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Side-by-Side Spec Table -->
-  <section class="card" style="margin-bottom:24px; overflow-x:auto;">
-    <h2 style="font-size:1.1rem; margin-bottom:12px;">Side-by-Side Specifications</h2>
-    <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
+  <div class="card table-wrap" style="margin-top:20px;">
+    <table>
       <thead>
-        <tr style="border-bottom:1px solid var(--border); text-align:left; color:var(--muted);">
-          <th style="padding:10px 8px;">Metric</th>
-          <th style="padding:10px 8px; color:#fff;">{mA.name}</th>
-          <th style="padding:10px 8px; color:#fff;">{mB.name}</th>
+        <tr>
+          <th>Metric</th>
+          <th>{a.name} ({a.provider})</th>
+          <th>{b.name} ({b.provider})</th>
         </tr>
       </thead>
       <tbody>
-        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
-          <td style="padding:10px 8px; color:var(--muted);">Input Price / 1M</td>
-          <td style="padding:10px 8px;">${mA.inputPer1M.toFixed(2)}</td>
-          <td style="padding:10px 8px;">${mB.inputPer1M.toFixed(2)}</td>
-        </tr>
-        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
-          <td style="padding:10px 8px; color:var(--muted);">Output Price / 1M</td>
-          <td style="padding:10px 8px;">${mA.outputPer1M.toFixed(2)}</td>
-          <td style="padding:10px 8px;">${mB.outputPer1M.toFixed(2)}</td>
-        </tr>
-        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
-          <td style="padding:10px 8px; color:var(--muted);">Cached Input / 1M</td>
-          <td style="padding:10px 8px;">${mA.cachedInputPer1M.toFixed(2)}</td>
-          <td style="padding:10px 8px;">${mB.cachedInputPer1M.toFixed(2)}</td>
-        </tr>
-        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
-          <td style="padding:10px 8px; color:var(--muted);">Context Window</td>
-          <td style="padding:10px 8px;">{(mA.contextWindow / 1000).toFixed(0)}k tokens</td>
-          <td style="padding:10px 8px;">{(mB.contextWindow / 1000).toFixed(0)}k tokens</td>
-        </tr>
-        <tr style="border-bottom:1px solid rgba(45,55,72,0.5);">
-          <td style="padding:10px 8px; color:var(--muted);">Speed Tier</td>
-          <td style="padding:10px 8px;">{mA.speedTier}</td>
-          <td style="padding:10px 8px;">{mB.speedTier}</td>
-        </tr>
-        <tr>
-          <td style="padding:10px 8px; color:var(--muted);">Coding / Reasoning</td>
-          <td style="padding:10px 8px;">{mA.codingScore} / {mA.reasoningScore}</td>
-          <td style="padding:10px 8px;">{mB.codingScore} / {mB.reasoningScore}</td>
-        </tr>
+        <tr><td>Context Window</td><td>{(a.contextWindow / 1000).toLocaleString()}K tokens</td><td>{(b.contextWindow / 1000).toLocaleString()}K tokens</td></tr>
+        <tr><td>Standard Input / 1M</td><td>${a.inputPer1M.toFixed(3)}</td><td>${b.inputPer1M.toFixed(3)}</td></tr>
+        <tr><td>Output / 1M</td><td>${a.outputPer1M.toFixed(2)}</td><td>${b.outputPer1M.toFixed(2)}</td></tr>
+        <tr><td>Cached Input / 1M</td><td>${a.cachedInputPer1M.toFixed(3)}</td><td>${b.cachedInputPer1M.toFixed(3)}</td></tr>
+        <tr><td>Chatbot (100K req/mo)</td><td><strong>${chatA.toFixed(2)}/mo</strong></td><td><strong>${chatB.toFixed(2)}/mo</strong></td></tr>
+        <tr><td>RAG Q&amp;A (50K req/mo)</td><td><strong>${ragA.toFixed(2)}/mo</strong></td><td><strong>${ragB.toFixed(2)}/mo</strong></td></tr>
+        <tr><td>Coding Agent (20K req/mo)</td><td><strong>${agentA.toFixed(2)}/mo</strong></td><td><strong>${agentB.toFixed(2)}/mo</strong></td></tr>
       </tbody>
     </table>
-  </section>
+  </div>
 
-  <!-- Verdict -->
-  <section class="card" style="margin-bottom:24px;">
-    <h2 style="font-size:1.1rem; margin-bottom:12px;">Which One Should You Choose?</h2>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
-      <div>
-        <h3 style="font-size:1rem; color:var(--accent); margin-bottom:6px;">Choose {mA.name} if...</h3>
-        <p style="font-size:0.92rem; color:var(--muted);">{mA.bestFor}.</p>
-      </div>
-      <div>
-        <h3 style="font-size:1rem; color:var(--accent-2); margin-bottom:6px;">Choose {mB.name} if...</h3>
-        <p style="font-size:0.92rem; color:var(--muted);">{mB.bestFor}.</p>
-      </div>
-    </div>
-  </section>
+  {isFlagship && (
+    <article class="card prose" style="margin-top:24px;">
+      <h2>1. Workload Cost Scenarios: Chatbot vs. RAG vs. Coding Agent</h2>
+      <p>
+        Comparing list prices per million tokens only tells half the story. Real-world AI FinOps depends on your input-to-output token ratio and how much of your system prompt or retrieved context qualifies for prompt caching.
+      </p>
+      <ul>
+        <li><strong>Customer Support Chatbot (100,000 turns/mo, 1,200 in / 300 out, 50% cache hit):</strong> {a.name} runs <strong>${chatA.toFixed(2)}/mo</strong> compared to <strong>${chatB.toFixed(2)}/mo</strong> on {b.name}.</li>
+        <li><strong>RAG Document Q&amp;A (50,000 queries/mo, 6,000 in / 500 out, 30% cache hit):</strong> {a.name} costs <strong>${ragA.toFixed(2)}/mo</strong> versus <strong>${ragB.toFixed(2)}/mo</strong> on {b.name}.</li>
+        <li><strong>Multi-Turn Coding Agent (20,000 turns/mo, 12,000 in / 1,500 out, 70% cache hit):</strong> {a.name} costs <strong>${agentA.toFixed(2)}/mo</strong> versus <strong>${agentB.toFixed(2)}/mo</strong> on {b.name}.</li>
+      </ul>
 
-  <!-- Related Comparisons -->
-  <section class="card">
-    <h2 style="font-size:1.05rem; margin-bottom:12px;">Related Model Comparisons</h2>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
-      {related.map((r) => (
-        <a href={`/compare/${r.slug}`} style="padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:#fff; font-size:0.88rem;">
-          {r.label} →
-        </a>
+      <h2>2. Prompt Caching &amp; Context Window Trade-Offs</h2>
+      <p>
+        {a.name} offers a {(a.contextWindow / 1000).toLocaleString()}K context window with cached input priced at ${a.cachedInputPer1M.toFixed(3)}/1M tokens. {b.name} provides a {(b.contextWindow / 1000).toLocaleString()}K context window with cached input at ${b.cachedInputPer1M.toFixed(3)}/1M tokens. When running agentic loops that repeatedly send repository context or tool definitions, cache-read pricing often matters more than base input pricing.
+      </p>
+
+      <h2>3. Decision Matrix: Which Model Wins?</h2>
+      <p>
+        Choose <strong>{chatA < chatB ? a.name : b.name}</strong> when raw unit economics and high-throughput margins are your primary constraint. Choose <strong>{a.outputPer1M > b.outputPer1M ? a.name : b.name}</strong> if your workload demands frontier reasoning or specialized tool-use accuracy where fewer retries offset higher per-token rates.
+      </p>
+
+      <h2>4. Frequently Asked Questions</h2>
+      {faqs.map((f) => (
+        <div style="margin-bottom:14px;">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
       ))}
-    </div>
-  </section>
-
-  <script define:vars={{ mA, mB }}>
-    const slider = document.getElementById('abReq');
-    const reqVal = document.getElementById('abReqVal');
-    const costA = document.getElementById('costA');
-    const costB = document.getElementById('costB');
-
-    function calc() {
-      const req = Number(slider.value);
-      reqVal.textContent = req.toLocaleString('en-US');
-      const inM = (req * 1500) / 1_000_000;
-      const outM = (req * 500) / 1_000_000;
-      const billA = inM * mA.inputPer1M + outM * mA.outputPer1M;
-      const billB = inM * mB.inputPer1M + outM * mB.outputPer1M;
-      costA.textContent = `$${billA.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`;
-      costB.textContent = `$${billB.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`;
-    }
-    slider.addEventListener('input', calc);
-    calc();
-  </script>
+    </article>
+  )}
 </BaseLayout>

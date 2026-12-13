@@ -1,14 +1,45 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_LAST_UPDATED } from '../data/models';
 ---
+
 <BaseLayout
   title="Privacy Policy | AICalc.xyz"
-  description="Privacy policy for AICalc.xyz."
+  description="Privacy Policy for AICalc.xyz covering 100% browser-local calculations, contact form data, Google AdSense cookies, and GDPR/CCPA rights."
 >
-  <article class="card" style="max-width:780px;">
-    <h1 style="font-size:1.8rem; margin-bottom:12px;">Privacy Policy</h1>
-    <p style="color:var(--muted);">
-      AICalc.xyz runs all token cost calculations locally in your browser. We do not store your prompts, API keys, or personal usage estimates on our servers.
+  <article class="card prose">
+    <span class="pill">Effective Date: {SITE_LAST_UPDATED}</span>
+    <h1 style="font-size:2rem; margin:12px 0;">Privacy Policy</h1>
+    <p>
+      AICalc.xyz ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how information is handled when you visit <strong>https://aicalc.xyz</strong> and use our AI FinOps calculators, guides, and contact forms.
+    </p>
+
+    <h2>1. 100% Browser-Local Calculations</h2>
+    <p>
+      All interactive calculators on AICalc.xyz—including the LLM API &amp; Token Cost Calculator, Local LLM VRAM Calculator, GPU vs. API Break-Even Calculator, AI SaaS Gross Margin Calculator, and AI Media Cost Calculator—execute <strong>100% locally in your web browser</strong>. We do not collect, transmit, log, or store any API keys, prompts, token counts, or financial parameters you enter into our calculators.
+    </p>
+
+    <h2>2. Contact Form Data Collection</h2>
+    <p>
+      If you voluntarily submit a message via our <a href="/contact">Contact page</a>, we collect your name, email address, and message content solely to respond to your inquiry or pricing correction report. We retain contact submissions only as long as necessary to resolve your request and never sell or rent your email address to third parties. To request deletion of prior correspondence, email <a href="mailto:hello@aicalc.xyz">hello@aicalc.xyz</a>.
+    </p>
+
+    <h2>3. Google AdSense &amp; Third-Party Advertising Disclosure</h2>
+    <p>
+      We use Google AdSense to display advertisements on AICalc.xyz. Third-party vendors, including Google, use cookies (such as the DoubleClick DART cookie) to serve ads based on your prior visits to this website or other websites on the Internet. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to AICalc.xyz and/or other sites.
+    </p>
+    <p>
+      You may opt out of personalized advertising at any time by visiting <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">www.aboutads.info/choices</a>.
+    </p>
+
+    <h2>4. Analytics &amp; Server Log Files</h2>
+    <p>
+      Like most websites, our hosting infrastructure (Cloudflare Pages) and privacy-respecting analytics record standard technical metadata such as browser type, viewport dimensions, referring URL, and aggregate page views to maintain site reliability and prevent abuse.
+    </p>
+
+    <h2>5. GDPR (EEA/UK) and CCPA/CPRA Rights</h2>
+    <p>
+      If you are located in the European Economic Area, the United Kingdom, or California, you have the right to access, correct, or request deletion of any personal data we hold (such as contact form emails), as well as the right to opt out of personalized advertising cookies. Contact <a href="mailto:hello@aicalc.xyz">hello@aicalc.xyz</a> to exercise these rights.
     </p>
   </article>
 </BaseLayout>
