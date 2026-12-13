@@ -1,0 +1,136 @@
+---
+import { FEEDBACK_API_URL, WEB3FORMS_ACCESS_KEY, CONTACT_EMAIL } from '../lib/web3forms';
+---
+<section class="card" style="max-width:680px;">
+  <h2 style="font-size:1.3rem; margin-bottom:8px;">Send us a message</h2>
+  <p style="color:var(--muted); margin-bottom:18px; font-size:0.95rem;">
+    Report a model pricing discrepancy, calculation bug, or feature request below. You can also email us at{' '}
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  </p>
+
+  <div id="contact-status" role="status" aria-live="polite" style="display:none; padding:12px 14px; border-radius:8px; margin-bottom:16px; font-size:0.92rem;"></div>
+
+  <form id="aicalc-contact-form" style="display:flex; flex-direction:column; gap:14px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <label for="name" style="font-size:0.85rem; font-weight:600;">Name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          required
+          maxlength="80"
+          placeholder="Your name"
+          style="padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-size:0.95rem; width:100%;"
+        />
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <label for="email" style="font-size:0.85rem; font-weight:600;">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          maxlength="120"
+          placeholder="you@example.com"
+          style="padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-size:0.95rem; width:100%;"
+        />
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <label for="subject" style="font-size:0.85rem; font-weight:600;">Subject</label>
+      <input
+        id="subject"
+        name="subject"
+        type="text"
+        required
+        maxlength="150"
+        placeholder="e.g. Model pricing update or calculator feedback"
+        style="padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-size:0.95rem; width:100%;"
+      />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <label for="message" style="font-size:0.85rem; font-weight:600;">Message</label>
+      <textarea
+        id="message"
+        name="message"
+        required
+        rows="5"
+        maxlength="3000"
+        placeholder="Please include the page URL or calculator your message relates to."
+        style="padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-size:0.95rem; width:100%; resize:vertical; font-family:inherit;"
+      ></textarea>
+    </div>
+
+    <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
+
+    <div>
+      <button type="submit" id="contact-submit" class="btn">Send message</button>
+    </div>
+  </form>
+
+  <p style="font-size:0.82rem; color:var(--muted); margin-top:16px;">
+    Messages are used only to respond to your inquiry — never for marketing or shared with third parties. See our{' '}
+    <a href="/privacy">Privacy Policy</a>.
+  </p>
+</section>
+
+<script define:vars={{ FEEDBACK_API_URL, WEB3FORMS_ACCESS_KEY }}>
+  const form = document.getElementById('aicalc-contact-form');
+  const statusEl = document.getElementById('contact-status');
+  const submitBtn = document.getElementById('contact-submit');
+
+  if (form && statusEl && submitBtn) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      statusEl.style.display = 'none';
+
+      const data = new FormData(form);
+      const payload = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `[aicalc.xyz] ${data.get('subject') || ''}`,
+        from_name: String(data.get('name') || ''),
+        email: String(data.get('email') || ''),
+        message: String(data.get('message') || ''),
+        botcheck: String(data.get('botcheck') || ''),
+        site: 'aicalc.xyz',
+        page_url: window.location.href,
+      };
+
+      try {
+        const res = await fetch(FEEDBACK_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        statusEl.style.display = 'block';
+        if (json.success) {
+          statusEl.style.background = 'rgba(52, 211, 153, 0.12)';
+          statusEl.style.border = '1px solid rgba(52, 211, 153, 0.35)';
+          statusEl.style.color = '#34d399';
+          statusEl.innerHTML = '<strong>Thanks for reaching out.</strong> Your message was sent — we typically reply within a few business days.';
+          form.reset();
+        } else {
+          statusEl.style.background = 'rgba(248, 113, 113, 0.12)';
+          statusEl.style.border = '1px solid rgba(248, 113, 113, 0.35)';
+          statusEl.style.color = '#fca5a5';
+          statusEl.textContent = json.message || 'Submission failed. Please email us directly instead.';
+        }
+      } catch {
+        statusEl.style.display = 'block';
+        statusEl.style.background = 'rgba(248, 113, 113, 0.12)';
+        statusEl.style.border = '1px solid rgba(248, 113, 113, 0.35)';
+        statusEl.style.color = '#fca5a5';
+        statusEl.textContent = 'Network error. Please email us directly instead.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send message';
+      }
+    });
+  }
+</script>

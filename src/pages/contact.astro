@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+---
+<BaseLayout
+  title="Contact AICalc.xyz"
+  description="Contact AICalc.xyz to report LLM pricing updates, calculation bugs, or feature requests."
+>
+  <div style="margin-bottom:20px;">
+    <h1 style="font-size:1.85rem; margin-bottom:8px;">Contact AICalc.xyz</h1>
+    <p style="color:var(--muted); max-width:680px;">
+      Have a model pricing correction, benchmark suggestion, or question about our FinOps calculators? Send us a message below.
+    </p>
+  </div>
+  <ContactForm />
+</BaseLayout>
