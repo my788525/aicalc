@@ -152,8 +152,24 @@ const schemas = [
     <ul>
       <li><strong>Without Caching on GPT-4o ($2.50 / $10.00):</strong> (120 × $2.50) + (30 × $10.00) = $300 + $300 = <strong>$600.00/mo</strong>.</li>
       <li><strong>With 50% Prompt Caching on GPT-4o ($1.25 cached):</strong> (60 × $2.50) + (60 × $1.25) + $300 = <strong>$525.00/mo</strong>.</li>
-      <li><strong>Routing to Gemini 2.0 Flash ($0.10 / $0.40, 50% cache):</strong> ~$9.00 input + $12.00 output = <strong>$21.00/mo</strong>.</li>
+      <li><strong>Routing to Gemini 2.0 Flash ($0.10 / $0.40, 50% cache):</strong> ~$7.50 input + $12.00 output = <strong>$19.50/mo</strong>.</li>
     </ul>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px;">
+      <button
+        type="button"
+        id="exportCsvBtn"
+        onclick="const rows=[['Scenario','Monthly Cost'],['GPT-4o (No Cache)','$600.00'],['GPT-4o (50% Cache)','$525.00'],['Gemini 2.0 Flash (50% Cache)','$19.50']];const csv=rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='llm-cost-matrix.csv';a.click();"
+        style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer;"
+      >
+        Export Matrix CSV
+      </button>
+      <a
+        href="/embed/llm-cost-matrix"
+        style="padding:8px 14px;border-radius:8px;background:#0f172a;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;"
+      >
+        Embed /embed/llm-cost-matrix →
+      </a>
+    </div>
 
     <h2>Frequently Asked Questions</h2>
     {faqs.map((f) => (
