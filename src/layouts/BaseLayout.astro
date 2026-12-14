@@ -29,7 +29,7 @@ const allSchemas = [organizationSchema(), ...(schema ? [schema] : []), ...schema
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script defer src="https://mail.lianu.com/matrix-analytics.js"></script>
+  <script defer src="/_m/s.js"></script>
   {allSchemas.map((s) => (
     <script type="application/ld+json" set:html={JSON.stringify(s)} />
   ))}
