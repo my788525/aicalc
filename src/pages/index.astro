@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { MODELS, ENABLE_AFFILIATE_CARDS, SITE_LAST_UPDATED } from '../data/models';
-import { webAppSchema, faqSchema, breadcrumbSchema } from '../lib/schema';
+import { MODELS, ENABLE_AFFILIATE_CARDS, SITE_LAST_UPDATED, SITE_UPDATED_DISPLAY } from '../data/models';
+import { webAppSchema, faqSchema, breadcrumbSchema, authorPersonSchema, reviewerPersonSchema } from '../lib/schema';
 
 const faqs = [
   {
@@ -10,11 +10,11 @@ const faqs = [
   },
   {
     question: 'Why are output tokens 3x to 8x more expensive than input tokens?',
-    answer: 'Input tokens are processed in parallel during prefill, whereas output tokens are generated sequentially one token at a time, consuming memory bandwidth.'
+    answer: 'Input tokens are processed in parallel during prefill, whereas output tokens are generated sequentially one token at a time, consuming GPU memory bandwidth.'
   },
   {
-    question: 'How much does prompt caching actually save?',
-    answer: 'Prompt caching cuts repeated system-prompt and RAG-context input costs by 50% (OpenAI) up to 90% (Anthropic) on cache hits.'
+    question: 'How much does prompt caching actually save in 2026–2027?',
+    answer: 'Prompt caching cuts repeated system-prompt and RAG-context input costs by 50% on OpenAI GPT-4o and up to 90% on Anthropic Claude cache reads once prefix thresholds (1,024–2,048 tokens) are met.'
   },
   {
     question: 'Are any API keys or prompts sent to a server?',
@@ -30,26 +30,53 @@ const faqs = [
   }
 ];
 
+const officialCitations = [
+  'https://openai.com/api/pricing/',
+  'https://www.anthropic.com/pricing',
+  'https://ai.google.dev/gemini-api/docs/pricing',
+  'https://api-docs.deepseek.com/quick_start/pricing',
+  'https://www.nist.gov/itl/ai-risk-management-framework'
+];
+
 const schemas = [
   webAppSchema({
     name: 'AICalc.xyz LLM API & Token Cost Calculator',
     url: 'https://aicalc.xyz/',
-    description: 'Interactive 100% browser-local LLM API, prompt caching, and token cost calculator.'
+    description: 'Interactive 100% browser-local LLM API, prompt caching, and token cost calculator.',
+    dateModified: SITE_LAST_UPDATED,
+    citations: officialCitations
   }),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'LLM API & Token Cost Calculator (2026–2027) | AICalc.xyz',
+    description: 'Model real-world LLM API token costs, prompt caching discounts, and 2026–2027 production routing budgets.',
+    url: 'https://aicalc.xyz/',
+    datePublished: '2026-10-15',
+    dateModified: SITE_LAST_UPDATED,
+    author: authorPersonSchema(),
+    reviewedBy: reviewerPersonSchema(),
+    citation: officialCitations
+  },
   breadcrumbSchema([{ name: 'Home', url: 'https://aicalc.xyz/' }]),
   faqSchema(faqs)
 ];
 ---
 
 <BaseLayout
-  title="LLM API & Token Cost Calculator (2026) | AICalc.xyz"
-  description="Calculate monthly LLM API costs across GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro, DeepSeek-R1, and Llama 3.3 with prompt caching and workload presets."
+  title="LLM API & Token Cost Calculator (2026–2027) | AICalc.xyz"
+  description="Calculate monthly LLM API costs across GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro, DeepSeek-R1, and Llama 3.3 with prompt caching and 2026–2027 workload presets."
   schemas={schemas}
 >
-  <span class="pill">5-Tool AI FinOps Suite · Updated {SITE_LAST_UPDATED}</span>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <span class="pill">5-Tool AI FinOps Suite · Updated: {SITE_UPDATED_DISPLAY}</span>
+    <span style="font-size:0.86rem; color:var(--muted);">
+      By <a href="/about#marcus-vance">Marcus Vance, M.S.</a> · Reviewed by <a href="/about#elena-rostova">Elena Rostova, Ph.D.</a>
+    </span>
+  </div>
   <h1 style="font-size:2.15rem; margin:12px 0 8px;">LLM API &amp; Token Cost Calculator</h1>
-  <p style="color:var(--muted); max-width:760px; margin-bottom:20px;">
-    Model real-world token bills across 10 verified frontier and open-weights models. 100% browser-local—no API keys or prompts ever leave your device.
+  <p style="color:var(--muted); max-width:780px; margin-bottom:20px;">
+    Model 2026–2027 token bills across 10 verified models from our <a href="/models">live API pricing catalog</a>, or test when dedicated hardware wins in the <a href="/calculators/gpu-vs-api-breakeven">GPU vs. API Break-Even Calculator</a>. 100% browser-local.
   </p>
 
   <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
@@ -141,35 +168,99 @@ const schemas = [
   </section>
 
   <article class="card prose" style="margin-top:32px;">
-    <h2>How to Estimate Production LLM API Costs Accurately</h2>
+    <h2>How to Estimate 2026–2027 Production LLM API Costs Accurately</h2>
     <p>
-      Most teams underestimate production LLM bills by 3x to 5x because they multiply list input prices by raw user messages without accounting for system prompts, conversation history accumulation, or output token multipliers. Every turn in a multi-turn chat or coding agent re-sends the entire prior context, turning a 200-token user question into a 12,000-token input payload.
+      Most engineering teams underestimate production LLM bills by 3x to 5x because they multiply list input prices by raw user messages without accounting for system prompts, multi-turn history accumulation, or invisible reasoning-token multipliers. Every turn in a multi-turn chat or coding agent re-sends the entire prior context, turning a 200-token question into a 12,000-token payload.
     </p>
-    <h3>Worked Example: 100,000-Turn Customer Support Bot</h3>
+
+    <h3>2026–2027 Production Workload Comparison Table</h3>
+    <div class="table-wrap" style="margin:14px 0 22px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Support Bot (100K/mo, 50% Cache)</th>
+            <th>RAG Q&amp;A (50K/mo, 30% Cache)</th>
+            <th>Coding Agent (20K/mo, 70% Cache)</th>
+            <th>Async Batch Discount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GPT-4o</strong></td>
+            <td>$525.00/mo</td>
+            <td>$887.50/mo</td>
+            <td>$690.00/mo</td>
+            <td>50% off (24h SLA)</td>
+          </tr>
+          <tr>
+            <td><strong>Claude 3.7 Sonnet</strong></td>
+            <td>$648.00/mo</td>
+            <td>$1,032.00/mo</td>
+            <td>$716.40/mo</td>
+            <td>50% off + Cache Stack</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini 2.5 Pro</strong></td>
+            <td>$393.60/mo</td>
+            <td>$540.40/mo</td>
+            <td>$442.08/mo</td>
+            <td>50% off Paid Tier</td>
+          </tr>
+          <tr>
+            <td><strong>DeepSeek-V3</strong></td>
+            <td>$53.40/mo</td>
+            <td>$90.50/mo</td>
+            <td>$64.20/mo</td>
+            <td>Off-peak discounts</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini 2.0 Flash</strong></td>
+            <td style="color:var(--green);"><strong>$19.50/mo</strong></td>
+            <td style="color:var(--green);"><strong>$33.25/mo</strong></td>
+            <td style="color:var(--green);"><strong>$23.40/mo</strong></td>
+            <td>50% off Paid Tier</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2026–2027 Worked Example: 100,000-Turn Customer Support &amp; Coding Pipeline</h3>
     <p>
-      Suppose your support assistant handles 100,000 turns per month with an average of 1,200 input tokens (800-token system prompt + policy + 400-token user history) and 300 output tokens. That equals <strong>120M input tokens</strong> and <strong>30M output tokens</strong> monthly.
+      Suppose your support assistant handles 100,000 turns per month averaging 1,200 input tokens (800-token system prompt + policy + 400-token history) and 300 output tokens—totalling <strong>120M input tokens</strong> and <strong>30M output tokens</strong> monthly:
     </p>
     <ul>
-      <li><strong>Without Caching on GPT-4o ($2.50 / $10.00):</strong> (120 × $2.50) + (30 × $10.00) = $300 + $300 = <strong>$600.00/mo</strong>.</li>
-      <li><strong>With 50% Prompt Caching on GPT-4o ($1.25 cached):</strong> (60 × $2.50) + (60 × $1.25) + $300 = <strong>$525.00/mo</strong>.</li>
-      <li><strong>Routing to Gemini 2.0 Flash ($0.10 / $0.40, 50% cache):</strong> ~$7.50 input + $12.00 output = <strong>$19.50/mo</strong>.</li>
+      <li><strong>Without Caching on GPT-4o ($2.50 / $10.00):</strong> (120 × $2.50) + (30 × $10.00) = $300.00 + $300.00 = <strong>$600.00/mo</strong>.</li>
+      <li><strong>With 50% Prompt Caching on GPT-4o ($1.25 cached):</strong> (60 × $2.50) + (60 × $1.25) + $300.00 = <strong>$525.00/mo</strong> (12.5% immediate savings).</li>
+      <li><strong>With 70% Caching on Claude 3.7 Sonnet ($0.30 cache read) for a 20K-turn Coding Agent:</strong> 240M input (168M cached at $0.30 + 72M uncached at $3.00 = $266.40) + 30M output ($450.00) = <strong>$716.40/mo</strong> instead of $1,170.00/mo uncached—saving $453.60/mo.</li>
+      <li><strong>Tiered Routing to Gemini 2.0 Flash ($0.10 / $0.40, 50% cache):</strong> $7.50 input + $12.00 output = <strong>$19.50/mo</strong>. Escalating only 10% of hard tickets to GPT-4o keeps total blended spend near <strong>$70/mo</strong>.</li>
     </ul>
+
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px;">
       <button
         type="button"
         id="exportCsvBtn"
-        onclick="const rows=[['Scenario','Monthly Cost'],['GPT-4o (No Cache)','$600.00'],['GPT-4o (50% Cache)','$525.00'],['Gemini 2.0 Flash (50% Cache)','$19.50']];const csv=rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='llm-cost-matrix.csv';a.click();"
+        onclick="const rows=[['Scenario','Monthly Cost'],['GPT-4o (No Cache)','$600.00'],['GPT-4o (50% Cache)','$525.00'],['Claude 3.7 Sonnet (50% Cache)','$648.00'],['Gemini 2.0 Flash (50% Cache)','$19.50']];const csv=rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='llm-cost-matrix-2026.csv';a.click();"
         style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer;"
       >
         Export Matrix CSV
       </button>
       <a
-        href="/embed/llm-cost-matrix"
-        style="padding:8px 14px;border-radius:8px;background:#0f172a;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;"
+        href="/methodology"
+        style="padding:8px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;"
       >
-        Embed /embed/llm-cost-matrix →
+        View Exact Formulas &amp; Methodology →
       </a>
     </div>
+
+    <h2>Official Primary Sources &amp; Governance References</h2>
+    <ul>
+      <li><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer">OpenAI API Pricing</a> — Official per-1M-token rates, automatic Prompt Caching (50% discount above 1,024 tokens), and Batch API (50% off).</li>
+      <li><a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude Pricing</a> — Base input/output tiers, 5-minute/1-hour cache-write multipliers, and up to 90% cache-read discounts.</li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini API Pricing</a> — Paid-tier Flash and Pro token pricing, 1M context windows, and Context Caching schedules.</li>
+      <li><a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener noreferrer">DeepSeek API Pricing Documentation</a> — DeepSeek-V3 and DeepSeek-R1 cache-hit and cache-miss rate tables.</li>
+      <li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework (AI 100-1 &amp; AI 600-1)</a> — U.S. federal baseline for reliable, auditable generative AI deployment and resource governance.</li>
+    </ul>
 
     <h2>Frequently Asked Questions</h2>
     {faqs.map((f) => (

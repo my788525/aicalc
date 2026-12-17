@@ -1,27 +1,49 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_LAST_UPDATED } from '../data/models';
+import { SITE_LAST_UPDATED, SITE_UPDATED_DISPLAY } from '../data/models';
+import { authorPersonSchema, reviewerPersonSchema, breadcrumbSchema } from '../lib/schema';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Methodology & FinOps Formulas | AICalc.xyz',
+    url: 'https://aicalc.xyz/methodology',
+    datePublished: '2026-10-15',
+    dateModified: SITE_LAST_UPDATED,
+    author: authorPersonSchema(),
+    reviewedBy: reviewerPersonSchema()
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'Methodology', url: 'https://aicalc.xyz/methodology' }
+  ])
+];
 ---
 
 <BaseLayout
   title="Methodology & Formulas | AICalc.xyz"
-  description="Exact mathematical formulas, assumptions, and changelog for all 5 AICalc.xyz FinOps calculators."
+  description="Exact mathematical formulas, primary official data sources, and changelog for all 5 AICalc.xyz AI FinOps calculators."
+  schemas={schemas}
 >
   <article class="card prose">
-    <span class="pill">Verified: {SITE_LAST_UPDATED}</span>
+    <span class="pill">Updated: {SITE_UPDATED_DISPLAY} ({SITE_LAST_UPDATED})</span>
     <h1 style="font-size:2rem; margin:12px 0;">Methodology &amp; Formulas</h1>
     <p>
-      Every calculator on AICalc.xyz uses transparent, deterministic equations executed locally in your browser. Below are the exact formulas powering our 5-tool suite.
+      Every calculator on AICalc.xyz uses transparent, deterministic equations executed 100% locally in your browser. Reviewed by <a href="/about#elena-rostova">Elena Rostova, Ph.D.</a> under our <a href="/editorial-policy">Editorial Policy</a>, below are the exact formulas and primary sources powering our 5-tool suite.
     </p>
 
     <h2>1. LLM API &amp; Token Cost</h2>
     <p><code>Monthly Cost = (Req × InTok / 1e6) × ((1 - CacheHit) × InRate + CacheHit × CacheRate) + (Req × OutTok / 1e6) × OutRate</code></p>
+    <p>Accounts for base input rates, output token multipliers, and provider-specific prompt cache discounts (50% on OpenAI GPT-4o, up to 90% on Anthropic Claude cache reads).</p>
 
     <h2>2. Local LLM VRAM &amp; KV Cache</h2>
     <p><code>Total VRAM (GB) = (ParamsB × BytesPerParam) + (Batch × ContextTokens × 0.00018 × (ParamsB / 70) × KVBytes) + 2.0 GB</code></p>
+    <p>Separates static quantized weights (FP16, Q8_0, Q4_K_M, INT4/AWQ), dynamic Key-Value cache scaling by concurrency and context length, and 2.0 GB CUDA/vLLM runtime activation buffers.</p>
 
     <h2>3. GPU vs. Cloud API Break-Even</h2>
     <p><code>Break-Even Volume (1M tokens) = (GPU_Hourly_Rate × GPU_Count × 730) / Blended_API_Rate_Per_1M</code></p>
+    <p>Models fixed 730-hour monthly cluster rent against variable per-token API spend, highlighting utilization penalties when traffic drops below 100% concurrency.</p>
 
     <h2>4. AI SaaS Gross Margin</h2>
     <p><code>Gross Margin % = ((Seat_Price - (AI_COGS + Non_AI_Infra)) / Seat_Price) × 100</code></p>
@@ -29,9 +51,20 @@ import { SITE_LAST_UPDATED } from '../data/models';
     <h2>5. AI Voice, Image &amp; Video Budget</h2>
     <p><code>Monthly Budget = (Voice_Min × Voice_Rate) + (Images × Image_Rate) + (Video_Sec × $0.12)</code></p>
 
+    <h2>Primary Official Sources</h2>
+    <ul>
+      <li><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer">OpenAI API Pricing Documentation</a> — Base token, Prompt Caching (50% off), and Batch API (50% off) schedules.</li>
+      <li><a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude Pricing</a> — Input/output rates, 5m/1h prompt-cache write multipliers, and 90% cache-read discounts.</li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini API Pricing</a> — Flash and Pro context-window tiers and context caching mechanics.</li>
+      <li><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener noreferrer">NVIDIA H100 Tensor Core GPU Specifications</a> &amp; <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener noreferrer">CUDA Programming Guide</a> — Memory capacity, HBM3 bandwidth, and device allocation buffers.</li>
+      <li><a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" target="_blank" rel="noopener noreferrer">U.S. EIA Electric Power Monthly (Table 5.6.A)</a> — Commercial and industrial kWh electricity baselines for on-prem TCO checks.</li>
+      <li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework (AI 100-1 &amp; AI 600-1)</a> — Governance, cost-reliability, and generative AI operational risk controls.</li>
+    </ul>
+
     <h2>Changelog</h2>
     <ul>
-      <li><strong>{SITE_LAST_UPDATED}:</strong> Centralized verified 10-model catalog, expanded to 5-tool FinOps suite, added 10 deep technical guides, and quarantined thin comparison pages.</li>
+      <li><strong>{SITE_LAST_UPDATED}:</strong> Completed E-E-A-T natural-person author/reviewer attribution, launched Editorial Policy, pruned legal/disclosure pages from sitemap, and updated 2026–2027 worked examples and official citations across flagship calculators.</li>
+      <li><strong>2026-12-13:</strong> Centralized verified 10-model catalog, expanded to 5-tool FinOps suite, added 10 deep technical guides, and quarantined thin comparison pages.</li>
     </ul>
   </article>
 </BaseLayout>

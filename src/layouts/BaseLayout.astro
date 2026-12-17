@@ -12,7 +12,9 @@ interface Props {
 }
 
 const { title, description, canonical, noindex = false, schema, schemas = [] } = Astro.props;
-const canonicalUrl = canonical ?? new URL(Astro.url.pathname, 'https://aicalc.xyz').toString();
+const rawPath = Astro.url.pathname.replace(/\.html$/, '');
+const cleanPath = rawPath !== '/' ? rawPath.replace(/\/+$/, '') : '/';
+const canonicalUrl = canonical ?? new URL(cleanPath, 'https://aicalc.xyz').toString();
 const allSchemas = [organizationSchema(), ...(schema ? [schema] : []), ...schemas];
 ---
 <!doctype html>
@@ -231,12 +233,13 @@ const allSchemas = [organizationSchema(), ...(schema ? [schema] : []), ...schema
         <strong style="color:#e5e7eb;">AICalc.xyz</strong> — Independent AI FinOps &amp; Compute Suite · Data Verified: {SITE_LAST_UPDATED}
       </div>
       <div class="footer-links">
+        <a href="/about">About</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/editorial-policy">Editorial Policy</a>
+        <a href="/contact">Contact</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms of Service</a>
         <a href="/disclaimer">Disclaimer</a>
-        <a href="/about">About</a>
-        <a href="/methodology">Methodology</a>
-        <a href="/contact">Contact</a>
       </div>
     </div>
   </footer>

@@ -1,37 +1,59 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE_LAST_UPDATED } from '../../data/models';
-import { webAppSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+import { SITE_LAST_UPDATED, SITE_UPDATED_DISPLAY } from '../../data/models';
+import { webAppSchema, faqSchema, breadcrumbSchema, authorPersonSchema, reviewerPersonSchema } from '../../lib/schema';
 
 const faqs = [
   {
-    question: 'When does self-hosting a GPU beat Cloud LLM APIs?',
-    answer: 'Self-hosting wins when your monthly token volume exceeds the break-even threshold: Monthly GPU Rent / (Blended API $/1M).'
+    question: 'When does self-hosting a GPU beat Cloud LLM APIs in 2026–2027?',
+    answer: 'Self-hosting wins when your monthly token volume exceeds the break-even threshold: (Monthly GPU Rent) / (Blended API $/1M), provided sustained cluster utilization stays above 40%–50%.'
   },
   {
     question: 'Why does GPU utilization matter so much?',
-    answer: 'A 24/7 rented H100 costs ~$1,800/month regardless of traffic. At 15% utilization, your effective cost per 1M tokens is 6.6x higher than at 100%.'
+    answer: 'A 24/7 rented H100 costs ~$1,818/month regardless of traffic. At 15% average utilization, your effective cost per 1M tokens is 6.6x higher than at 100% saturation.'
   },
   {
     question: 'What throughput can vLLM achieve on an 80GB H100?',
-    answer: 'With continuous batching, a single H100 80GB sustains 1,500–3,000 tokens/sec on 7B–32B models.'
+    answer: 'With continuous batching and FP8 Tensor Cores (3.35 TB/s HBM3 bandwidth), a single H100 80GB SXM sustains 1,500–3,000+ output tokens/sec on 8B–32B models.'
   },
   {
-    question: 'Should I include engineering overhead in break-even math?',
-    answer: 'Yes. Add DevOps, autoscaling, and cold-start buffer (typically 15%–25%) before migrating off managed APIs.'
+    question: 'Should I include engineering and electricity overhead in break-even math?',
+    answer: 'Yes. For cloud GPUs, add a 15%–25% buffer for DevOps, autoscaling, and cold starts. For on-premises servers, U.S. EIA commercial electricity averages (~$0.14/kWh) add ~$100–$130/month per 1.25 kW GPU node before hardware depreciation.'
   },
   {
     question: 'What if my traffic is spiky?',
-    answer: 'Spiky traffic favors serverless per-token APIs because idle GPU hours destroy unit economics.'
+    answer: 'Spiky daytime-only traffic favors serverless per-token APIs or cheap models like Gemini 2.0 Flash and DeepSeek-V3 because idle overnight GPU hours destroy unit economics.'
   }
+];
+
+const officialCitations = [
+  'https://www.nvidia.com/en-us/data-center/h100/',
+  'https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a',
+  'https://openai.com/api/pricing/',
+  'https://www.anthropic.com/pricing',
+  'https://www.nist.gov/itl/ai-risk-management-framework'
 ];
 
 const schemas = [
   webAppSchema({
     name: 'GPU vs. Cloud API Break-Even Calculator',
     url: 'https://aicalc.xyz/calculators/gpu-vs-api-breakeven',
-    description: 'Calculate the exact monthly token threshold where renting cloud GPUs beats per-token LLM APIs.'
+    description: 'Calculate the exact monthly token threshold where renting cloud GPUs beats per-token LLM APIs.',
+    dateModified: SITE_LAST_UPDATED,
+    citations: officialCitations
   }),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Self-Hosted GPU vs. Cloud API Break-Even Calculator (2026–2027) | AICalc.xyz',
+    description: 'Compare 2026–2027 dedicated cloud GPU rent against per-token LLM API spend with worked ROI math.',
+    url: 'https://aicalc.xyz/calculators/gpu-vs-api-breakeven',
+    datePublished: '2026-10-20',
+    dateModified: SITE_LAST_UPDATED,
+    author: authorPersonSchema(),
+    reviewedBy: reviewerPersonSchema(),
+    citation: officialCitations
+  },
   breadcrumbSchema([
     { name: 'Home', url: 'https://aicalc.xyz/' },
     { name: 'GPU vs. API Break-Even', url: 'https://aicalc.xyz/calculators/gpu-vs-api-breakeven' }
@@ -41,14 +63,19 @@ const schemas = [
 ---
 
 <BaseLayout
-  title="Self-Hosted GPU vs. Cloud API Break-Even Calculator | AICalc.xyz"
-  description="Find the exact monthly token volume and daily request threshold where dedicated cloud GPUs beat per-token LLM API pricing."
+  title="Self-Hosted GPU vs. Cloud API Break-Even Calculator (2026–2027) | AICalc.xyz"
+  description="Find the exact monthly token volume and daily request threshold where dedicated cloud GPUs beat per-token LLM API pricing in 2026–2027."
   schemas={schemas}
 >
-  <span class="pill">Calculator 3 of 5 · Updated {SITE_LAST_UPDATED}</span>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <span class="pill">Calculator 3 of 5 · Updated: {SITE_UPDATED_DISPLAY}</span>
+    <span style="font-size:0.86rem; color:var(--muted);">
+      By <a href="/about#marcus-vance">Marcus Vance, M.S.</a> · Reviewed by <a href="/about#elena-rostova">Elena Rostova, Ph.D.</a>
+    </span>
+  </div>
   <h1 style="font-size:2rem; margin:12px 0 8px;">GPU vs. Cloud API Break-Even Calculator</h1>
-  <p style="color:var(--muted); max-width:760px; margin-bottom:20px;">
-    Compare fixed 24/7 GPU cluster rent against variable per-token API billing.
+  <p style="color:var(--muted); max-width:780px; margin-bottom:20px;">
+    Compare fixed 24/7 GPU cluster rent against variable per-token bills from our <a href="/">LLM API Cost Calculator</a>. First verify model memory fit in the <a href="/calculators/local-llm-vram">Local LLM VRAM Calculator</a> before renting hardware.
   </p>
 
   <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
@@ -70,10 +97,11 @@ const schemas = [
     </div>
   </div>
 
-  <div class="card" style="margin-top:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+  <div class="card" style="margin-top:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
     <div><span style="color:var(--muted);">Monthly GPU Cost (730h)</span><div id="gpuMo" style="font-size:1.5rem; font-weight:700;">—</div></div>
     <div><span style="color:var(--muted);">Break-Even Volume</span><div id="beVol" style="font-size:1.5rem; font-weight:800; color:var(--accent);">—</div></div>
     <div><span style="color:var(--muted);">Daily Requests (2K tok/req)</span><div id="beReq" style="font-size:1.5rem; font-weight:700; color:var(--green);">—</div></div>
+    <div><span style="color:var(--muted);">Effective GPU Rate (at Util)</span><div id="effRate" style="font-size:1.4rem; font-weight:700; color:var(--amber);">—</div></div>
   </div>
 
   <div class="card" style="margin-top:16px;">
@@ -98,10 +126,77 @@ const schemas = [
   </details>
 
   <article class="card prose" style="margin-top:28px;">
-    <h2>When Does Self-Hosting Actually Beat Cloud APIs?</h2>
+    <h2>When Does Self-Hosting Actually Beat Cloud APIs in 2026–2027?</h2>
     <p>
-      Dedicated GPUs convert variable per-token spend into fixed monthly infrastructure overhead. At 730 hours per month, a single $2.49/hr H100 costs <strong>$1,817.70/month</strong>. Against a $2.50/1M blended API rate, you must process at least <strong>727M tokens/month</strong> (~12,100 requests/day at 2,000 tokens each) just to break even.
+      Dedicated GPUs convert variable per-token spend into fixed monthly infrastructure overhead. Most teams underestimate the <strong>idle utilization penalty</strong>: B2B SaaS traffic peaks during business hours and drops 70%–85% overnight, pushing average 24/7 GPU utilization down to 20%–35%.
     </p>
+
+    <h3>2026–2027 Dedicated GPU vs. Cloud API Comparison Table</h3>
+    <div class="table-wrap" style="margin:14px 0 22px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Hardware Tier</th>
+            <th>Typical Cloud Rent (730h/mo)</th>
+            <th>Best Fit Model Class</th>
+            <th>Break-Even vs. $2.50/1M API</th>
+            <th>Break-Even vs. $0.50/1M API</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1× RTX 4090 (24 GB)</strong></td>
+            <td>~$0.49/hr ($357.70/mo)</td>
+            <td>8B–32B Q4_K_M</td>
+            <td style="color:var(--green);"><strong>143M tok/mo</strong> (~2.4K req/day)</td>
+            <td>715M tok/mo</td>
+          </tr>
+          <tr>
+            <td><strong>1× L40S (48 GB)</strong></td>
+            <td>~$1.14/hr ($832.20/mo)</td>
+            <td>32B Q8_0 / 70B Q4</td>
+            <td style="color:var(--green);"><strong>333M tok/mo</strong> (~5.5K req/day)</td>
+            <td>1.66B tok/mo</td>
+          </tr>
+          <tr>
+            <td><strong>1× A100 (80 GB)</strong></td>
+            <td>~$1.69/hr ($1,233.70/mo)</td>
+            <td>70B Q4_K_M / Q8_0</td>
+            <td>493M tok/mo (~8.2K req/day)</td>
+            <td>2.47B tok/mo</td>
+          </tr>
+          <tr>
+            <td><strong>1× H100 SXM5 (80 GB)</strong></td>
+            <td>~$2.49/hr ($1,817.70/mo)</td>
+            <td>70B FP8 High Concurrency</td>
+            <td>727M tok/mo (~12.1K req/day)</td>
+            <td>3.64B tok/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2026–2027 Worked ROI Example: 500M Monthly Tokens at 25% vs. 65% Utilization</h3>
+    <p>
+      Suppose your platform processes <strong>500M blended tokens/month</strong> (~8,333 requests/day at 2,000 tokens/request):
+    </p>
+    <ul>
+      <li><strong>Cloud API Option A (Blended $2.50/1M, e.g., frontier mix):</strong> 500 × $2.50 = <strong>$1,250.00/mo</strong> with zero DevOps or idle overhead.</li>
+      <li><strong>Cloud API Option B (Routed to DeepSeek-V3 / Gemini Flash ~$0.45/1M):</strong> 500 × $0.45 = <strong>$225.00/mo</strong>—nearly impossible for a 24/7 H100 to beat.</li>
+      <li><strong>Self-Hosted 1× L40S 48GB ($832.20/mo + 20% ops buffer = ~$998.64/mo):</strong> Beats Option A by ~$251/mo if a 32B–70B open-weights model meets your quality bar.</li>
+      <li><strong>Self-Hosted 1× H100 80GB ($1,817.70/mo):</strong> Loses money by $567.70/mo at 500M tokens. Even though an H100 SXM5 has 3.35 TB/s HBM3 bandwidth (~2.5B+ tokens/mo max theoretical capacity at 1,000 tok/s), at 25% utilization your effective cost is <strong>$3.64/1M tokens</strong> until volume crosses 727M+ tokens/mo.</li>
+      <li><strong>On-Premises Power Sanity Check:</strong> Per U.S. EIA commercial electricity data (~$0.14/kWh), a 700W H100 node drawing 1.25 kW at the wall (with cooling PUE) consumes <strong>$127.75/mo</strong> in electricity alone before hardware capex amortization.</li>
+    </ul>
+
+    <h2>Official Primary Sources &amp; Hardware References</h2>
+    <ul>
+      <li><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener noreferrer">NVIDIA H100 Tensor Core GPU Specifications</a> — Official 80GB HBM3 capacity, 3.35 TB/s memory bandwidth, and 700W TDP thermal envelope.</li>
+      <li><a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" target="_blank" rel="noopener noreferrer">U.S. EIA Electric Power Monthly (Table 5.6.A)</a> — Official commercial and industrial kWh electricity baselines for on-prem cluster TCO.</li>
+      <li><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer">OpenAI API Pricing</a> — Variable per-token API rates, Prompt Caching, and 50%-off Batch API reference.</li>
+      <li><a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude Pricing</a> — Frontier API pricing and 90% cache-read economics benchmarked against self-hosting.</li>
+      <li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework (AI 100-1)</a> — Governance guidelines for reliability, failover, and operational resilience when self-hosting vs. managed APIs.</li>
+    </ul>
+
     <h2>Frequently Asked Questions</h2>
     {faqs.map((f) => (
       <div style="margin-bottom:14px;">
@@ -129,9 +224,12 @@ const schemas = [
         const mo = r * c * 730;
         const beM = mo / a;
         const dailyReq = (beM * 1e6) / 30 / 2000;
+        const utilTokensM = c * 2000 * (u / 100);
+        const effPer1M = mo / utilTokensM;
         document.getElementById('gpuMo').textContent = '$' + mo.toFixed(2);
         document.getElementById('beVol').textContent = beM.toFixed(0) + 'M tok/mo';
         document.getElementById('beReq').textContent = Math.round(dailyReq).toLocaleString() + ' req/day';
+        document.getElementById('effRate').textContent = '$' + effPer1M.toFixed(2) + '/1M';
       }
       [rEl, cEl, uEl, aEl].forEach((el) => el.addEventListener('input', update));
       update();

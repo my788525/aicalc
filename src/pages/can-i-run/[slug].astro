@@ -15,6 +15,7 @@ const { item } = Astro.props;
 <BaseLayout
   title={`${item.title} | AICalc.xyz`}
   description={`${item.verdict} Exact VRAM needed: ${item.vramNeeded}.`}
+  noindex={true}
 >
   <article class="pseo-card">
     <span class={`badge ${item.fits ? 'green' : 'red'}`}>{item.fits ? 'Fits Hardware' : 'Exceeds Single GPU'}</span>

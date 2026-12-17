@@ -1,37 +1,59 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE_LAST_UPDATED } from '../../data/models';
-import { webAppSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+import { SITE_LAST_UPDATED, SITE_UPDATED_DISPLAY } from '../../data/models';
+import { webAppSchema, faqSchema, breadcrumbSchema, authorPersonSchema, reviewerPersonSchema } from '../../lib/schema';
 
 const faqs = [
   {
     question: 'How much VRAM does a 70B LLM need in Q4_K_M?',
-    answer: 'A 70B model in Q4_K_M (~0.55 GB per billion parameters) requires ~38.5 GB for weights plus ~4–8 GB for KV cache and CUDA overhead, fitting comfortably on a 48GB L40S or dual RTX 4090s.'
+    answer: 'A 70B model in Q4_K_M (~0.58 GB per billion parameters) requires ~40.6 GB for weights plus ~1.5–6.0 GB for KV cache and 2.0 GB CUDA overhead, fitting on a 48GB L40S / dual RTX 4090 at 8K–16K context or an 80GB A100/H100 at 32K+ context.'
   },
   {
     question: 'Why does context length increase VRAM usage?',
-    answer: 'Each active token in the context window stores Key and Value tensors across all attention layers. At 32K–128K context, KV cache can consume 10–40 GB of VRAM.'
+    answer: 'Each active token in the context window stores Key and Value tensors across all attention layers. At 32K–128K context or batch > 1, KV cache can consume 10–40+ GB of VRAM and cause sudden OOM crashes.'
   },
   {
     question: 'Can Apple Silicon Unified Memory run large local LLMs?',
-    answer: 'Yes. Mac Studio / MacBook Pro with 64GB–192GB Unified Memory can allocate ~75% of RAM to GPU workloads, making it ideal for 32B–70B quantized models.'
+    answer: 'Yes. Mac Studio and MacBook Pro systems with 64GB–192GB Unified Memory can allocate ~75% of system RAM to GPU Metal workloads, making them ideal for 32B–70B quantized models.'
   },
   {
     question: 'What is KV cache quantization (Q8_0 / FP8)?',
-    answer: 'Quantizing the KV cache from FP16 to FP8 or Q8_0 cuts context memory usage by ~50% with minimal perplexity loss.'
+    answer: 'Quantizing the KV cache from FP16 to FP8 or Q8_0 cuts context memory usage by ~50% with negligible perplexity degradation, often keeping a 32B model under the 24GB RTX 4090 limit.'
   },
   {
-    question: 'How much overhead should I reserve for PyTorch/vLLM?',
-    answer: 'Always reserve 1.5 GB to 3.0 GB for CUDA kernels, activation buffers, and runtime fragmentation.'
+    question: 'How much overhead should I reserve for PyTorch and vLLM?',
+    answer: 'Always reserve at least 1.5 GB to 3.0 GB for CUDA kernels, PyTorch caching allocator fragmentation, and activation buffers.'
   }
+];
+
+const officialCitations = [
+  'https://docs.nvidia.com/cuda/cuda-c-programming-guide/',
+  'https://www.nvidia.com/en-us/data-center/h100/',
+  'https://www.llama.com/',
+  'https://pytorch.org/docs/stable/notes/cuda.html',
+  'https://www.nist.gov/itl/ai-risk-management-framework'
 ];
 
 const schemas = [
   webAppSchema({
     name: 'Local LLM VRAM & GPU Hardware Calculator',
     url: 'https://aicalc.xyz/calculators/local-llm-vram',
-    description: 'Calculate exact model weights, KV cache, and GPU VRAM requirements for 7B to 405B LLMs.'
+    description: 'Calculate exact model weights, KV cache, and GPU VRAM requirements for 7B to 405B LLMs.',
+    dateModified: SITE_LAST_UPDATED,
+    citations: officialCitations
   }),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Local LLM VRAM & GPU Hardware Calculator (2026–2027) | AICalc.xyz',
+    description: 'Size model weights, FP8/FP16 KV cache, and CUDA overhead for 2026–2027 local LLM deployments.',
+    url: 'https://aicalc.xyz/calculators/local-llm-vram',
+    datePublished: '2026-10-22',
+    dateModified: SITE_LAST_UPDATED,
+    author: authorPersonSchema(),
+    reviewedBy: reviewerPersonSchema(),
+    citation: officialCitations
+  },
   breadcrumbSchema([
     { name: 'Home', url: 'https://aicalc.xyz/' },
     { name: 'Local LLM VRAM Calculator', url: 'https://aicalc.xyz/calculators/local-llm-vram' }
@@ -41,14 +63,19 @@ const schemas = [
 ---
 
 <BaseLayout
-  title="Local LLM VRAM & GPU Hardware Calculator | AICalc.xyz"
-  description="Calculate exact GPU VRAM requirements for local LLMs (7B, 14B, 32B, 70B, 405B) across FP16, Q8_0, Q4_K_M, context length, and batch size."
+  title="Local LLM VRAM & GPU Hardware Calculator (2026–2027) | AICalc.xyz"
+  description="Calculate exact GPU VRAM requirements for local LLMs (7B, 14B, 32B, 70B, 405B) across FP16, Q8_0, Q4_K_M, context length, and concurrent batch size."
   schemas={schemas}
 >
-  <span class="pill">Calculator 2 of 5 · Updated {SITE_LAST_UPDATED}</span>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <span class="pill">Calculator 2 of 5 · Updated: {SITE_UPDATED_DISPLAY}</span>
+    <span style="font-size:0.86rem; color:var(--muted);">
+      By <a href="/about#marcus-vance">Marcus Vance, M.S.</a> · Reviewed by <a href="/about#elena-rostova">Elena Rostova, Ph.D.</a>
+    </span>
+  </div>
   <h1 style="font-size:2rem; margin:12px 0 8px;">Local LLM VRAM &amp; GPU Hardware Calculator</h1>
-  <p style="color:var(--muted); max-width:760px; margin-bottom:20px;">
-    Size model weights, KV cache memory, and runtime overhead before buying or renting GPUs.
+  <p style="color:var(--muted); max-width:780px; margin-bottom:20px;">
+    Size model weights, KV cache memory, and CUDA overhead before buying hardware—then compare cloud rent vs. API rates in our <a href="/calculators/gpu-vs-api-breakeven">GPU vs. API Break-Even Calculator</a> or benchmark against the <a href="/models">LLM pricing catalog</a>.
   </p>
 
   <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
@@ -114,14 +141,88 @@ const schemas = [
   </details>
 
   <article class="card prose" style="margin-top:28px;">
-    <h2>Understanding Local LLM Memory Sizing</h2>
+    <h2>Understanding 2026–2027 Local LLM Memory Sizing</h2>
     <p>
-      Running open-weights models locally requires fitting three distinct components into GPU VRAM: static model weights, dynamic KV cache for active context, and CUDA/vLLM runtime overhead. A 70B model in Q4_K_M uses ~40.6 GB for weights alone—meaning a single 24GB RTX 4090 cannot hold it without offloading layers to system RAM, which slashes token generation speed.
+      Running open-weights models locally requires fitting three distinct memory pools into GPU VRAM: static model weights, dynamic KV cache for active context, and CUDA/vLLM runtime overhead. Relying on naive "Params × 2" rules causes sudden out-of-memory (OOM) crashes as soon as context expands past 16K tokens or concurrent requests increase.
     </p>
-    <h3>Worked Example: 32B Model at 32K Context</h3>
+
+    <h3>2026–2027 Local LLM VRAM &amp; Hardware Sizing Table (Batch = 1)</h3>
+    <div class="table-wrap" style="margin:14px 0 22px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Model Size</th>
+            <th>Quant &amp; Context</th>
+            <th>Weights + KV + 2 GB</th>
+            <th>Total VRAM</th>
+            <th>Minimum GPU / Apple Silicon</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>8B (Llama 3.1)</strong></td>
+            <td>Q4_K_M · 8K · FP8 KV</td>
+            <td>4.6 + 0.2 + 2.0 GB</td>
+            <td style="color:var(--green);"><strong>6.8 GB</strong></td>
+            <td>RTX 4060 8GB / Mac 16GB</td>
+          </tr>
+          <tr>
+            <td><strong>14B (Qwen 2.5)</strong></td>
+            <td>Q4_K_M · 32K · FP8 KV</td>
+            <td>8.1 + 1.2 + 2.0 GB</td>
+            <td style="color:var(--green);"><strong>11.3 GB</strong></td>
+            <td>RTX 3060 12GB / RTX 4060 Ti 16GB</td>
+          </tr>
+          <tr>
+            <td><strong>32B (R1-Distill)</strong></td>
+            <td>Q4_K_M · 32K · FP8 KV</td>
+            <td>18.6 + 2.7 + 2.0 GB</td>
+            <td style="color:var(--accent);"><strong>23.3 GB</strong></td>
+            <td>RTX 4090 24GB / RTX 5090 32GB</td>
+          </tr>
+          <tr>
+            <td><strong>32B (R1-Distill)</strong></td>
+            <td>Q4_K_M · 32K · FP16 KV</td>
+            <td>18.6 + 5.4 + 2.0 GB</td>
+            <td style="color:var(--amber);"><strong>26.0 GB</strong></td>
+            <td>RTX 5090 32GB (OOM on 24GB!)</td>
+          </tr>
+          <tr>
+            <td><strong>70B (Llama 3.3)</strong></td>
+            <td>Q4_K_M · 8K · FP8 KV</td>
+            <td>40.6 + 1.5 + 2.0 GB</td>
+            <td><strong>44.1 GB</strong></td>
+            <td>L40S 48GB / 2× RTX 3090 / Mac 64GB</td>
+          </tr>
+          <tr>
+            <td><strong>70B (Llama 3.3)</strong></td>
+            <td>Q8_0 · 8K · FP8 KV</td>
+            <td>73.5 + 1.5 + 2.0 GB</td>
+            <td><strong>77.0 GB</strong></td>
+            <td>A100 80GB / H100 80GB / Mac 128GB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2026–2027 Worked Example: Why 32B at 32K Context Crashes a 24GB GPU Without FP8 KV</h3>
     <p>
-      A 32B model in Q4_K_M (~18.6 GB weights) with 32K context in FP8 KV cache (~2.7 GB) plus 2.0 GB overhead totals <strong>23.3 GB VRAM</strong>, fitting on a single 24GB RTX 4090 or 32GB RTX 5090.
+      Suppose you deploy a <strong>32B model in Q4_K_M</strong> (0.58 B/param = <strong>18.6 GB</strong> static weights) at <strong>32,768 tokens</strong> context with <strong>2.0 GB</strong> reserved for CUDA kernels and PyTorch caching allocator buffers:
     </p>
+    <ul>
+      <li><strong>With Standard FP16 KV Cache (2 bytes):</strong> KV cache adds 32,768 × 0.00018 × (32 / 70) × 2 = <strong>5.4 GB</strong>. Total VRAM = 18.6 + 5.4 + 2.0 = <strong>26.0 GB</strong>—overflowing a 24GB RTX 4090 by 2.0 GB and forcing PCIe CPU offloading that cuts throughput by 5x–10x.</li>
+      <li><strong>With FP8 / Q8_0 KV Cache (1 byte):</strong> KV cache drops by 50% to <strong>2.7 GB</strong>. Total VRAM = 18.6 + 2.7 + 2.0 = <strong>23.3 GB</strong>, fitting cleanly inside a single 24GB RTX 4090 or 32GB RTX 5090 with zero layer offloading.</li>
+    </ul>
+
+    <h2>Official Primary Sources &amp; Hardware Documentation</h2>
+    <ul>
+      <li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener noreferrer">NVIDIA CUDA C Programming Guide</a> — Device memory allocation, kernel context overhead, and unified memory architecture.</li>
+      <li><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener noreferrer">NVIDIA H100 Tensor Core GPU Specifications</a> — 80GB HBM3 memory ceiling, FP8 Transformer Engine, and 3.35 TB/s bandwidth specs.</li>
+      <li><a href="https://www.llama.com/" target="_blank" rel="noopener noreferrer">Meta Llama Official Documentation</a> — Reference model parameter counts (8B, 70B, 405B) and context window specifications.</li>
+      <li><a href="https://pytorch.org/docs/stable/notes/cuda.html" target="_blank" rel="noopener noreferrer">PyTorch CUDA Semantics Documentation</a> — Caching memory allocator behavior and reserved vs. allocated VRAM buffers.</li>
+      <li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework (AI 100-1)</a> — Infrastructure reliability, capacity planning, and system robustness benchmarks.</li>
+    </ul>
+
     <h2>Frequently Asked Questions</h2>
     {faqs.map((f) => (
       <div style="margin-bottom:14px;">

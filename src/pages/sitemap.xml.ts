@@ -3,15 +3,20 @@ import { FLAGSHIP_COMPARE_SLUGS, SITE_LAST_UPDATED } from '../data/models';
 
 export const GET: APIRoute = () => {
   const base = 'https://aicalc.xyz';
-  const lastmod = SITE_LAST_UPDATED;
 
-  const corePages = [
+  const updatedCorePages = [
     '/',
     '/calculators/local-llm-vram',
     '/calculators/gpu-vs-api-breakeven',
     '/calculators/ai-saas-margin',
     '/calculators/ai-media-cost',
     '/models',
+    '/about',
+    '/methodology',
+    '/editorial-policy'
+  ].map((path) => ({ path, lastmod: SITE_LAST_UPDATED }));
+
+  const guidePages = [
     '/guides',
     '/guides/llm-api-pricing-comparison',
     '/guides/prompt-caching-batch-api-savings',
@@ -22,21 +27,18 @@ export const GET: APIRoute = () => {
     '/guides/ai-agent-multi-turn-token-explosion',
     '/guides/llm-tokenization-billing-guide',
     '/guides/model-routing-cascade-cost-reduction',
-    '/guides/ai-voice-video-image-budgeting-guide',
-    '/about',
-    '/methodology',
-    '/privacy',
-    '/terms',
-    '/disclaimer',
-    '/contact'
-  ];
+    '/guides/ai-voice-video-image-budgeting-guide'
+  ].map((path) => ({ path, lastmod: '2026-12-13' }));
 
-  const comparePages = FLAGSHIP_COMPARE_SLUGS.map((slug) => `/compare/${slug}`);
+  const comparePages = FLAGSHIP_COMPARE_SLUGS.map((slug) => ({
+    path: `/compare/${slug}`,
+    lastmod: '2026-12-13'
+  }));
 
-  const urls = [...corePages, ...comparePages]
+  const urls = [...updatedCorePages, ...guidePages, ...comparePages]
     .map(
-      (p) =>
-        `  <url>\n    <loc>${base}${p === '/' ? '/' : p}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
+      ({ path, lastmod }) =>
+        `  <url>\n    <loc>${base}${path === '/' ? '/' : path}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
     )
     .join('\n');
 

@@ -1,6 +1,7 @@
 export const ENABLE_AFFILIATE_CARDS = false;
 
-export const SITE_LAST_UPDATED = '2026-12-13';
+export const SITE_LAST_UPDATED = '2026-12-17';
+export const SITE_UPDATED_DISPLAY = 'Dec 17, 2026';
 
 export interface AIModel {
   id: string;

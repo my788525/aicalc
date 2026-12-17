@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_LAST_UPDATED, SITE_UPDATED_DISPLAY } from '../data/models';
+import { authorPersonSchema, reviewerPersonSchema, breadcrumbSchema } from '../lib/schema';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Editorial & Pricing Verification Policy | AICalc.xyz',
+    url: 'https://aicalc.xyz/editorial-policy',
+    dateModified: SITE_LAST_UPDATED,
+    author: authorPersonSchema(),
+    reviewedBy: reviewerPersonSchema()
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: 'https://aicalc.xyz/' },
+    { name: 'Editorial Policy', url: 'https://aicalc.xyz/editorial-policy' }
+  ])
+];
+---
+
+<BaseLayout
+  title="Editorial & Pricing Verification Policy | AICalc.xyz"
+  description="How AICalc.xyz sources, verifies, and audits LLM API token pricing, GPU hardware specs, and FinOps equations without sponsored bias."
+  schemas={schemas}
+>
+  <article class="card prose">
+    <span class="pill">Updated: {SITE_UPDATED_DISPLAY} ({SITE_LAST_UPDATED})</span>
+    <h1 style="font-size:2rem; margin:12px 0;">Editorial &amp; Pricing Verification Policy</h1>
+    <p>
+      AI infrastructure teams rely on accurate unit economics before committing cloud budgets or hardware capital. This policy documents how <strong>AICalc.xyz</strong> verifies model rates, reviews <a href="/methodology">calculator formulas</a>, and maintains editorial independence. For team bios, see our <a href="/about">About page</a>.
+    </p>
+
+    <h2>1. Primary-Source Pricing Standard</h2>
+    <p>
+      We never copy rates from unverified third-party aggregators or social posts. Every rate published in our <a href="/models">Model Catalog</a> and interactive calculators is verified directly against primary documentation:
+    </p>
+    <ul>
+      <li><strong>API Token &amp; Caching Rates:</strong> <a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer">OpenAI API Pricing</a>, <a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Pricing</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini API Pricing</a>, <a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener noreferrer">DeepSeek API Docs</a>, and <a href="https://www.llama.com/" target="_blank" rel="noopener noreferrer">Meta Llama</a>.</li>
+      <li><strong>Hardware, Power &amp; Governance Standards:</strong> <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener noreferrer">NVIDIA Data Center GPU Specifications</a>, <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener noreferrer">NVIDIA CUDA Programming Guide</a>, <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" target="_blank" rel="noopener noreferrer">U.S. EIA Electric Power Monthly</a>, and the <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework</a>.</li>
+    </ul>
+
+    <h2>2. Dual-Engineer Review &amp; Fact-Check Workflow</h2>
+    <ol>
+      <li><strong>Author Verification (<a href="/about#marcus-vance">Marcus Vance, M.S.</a>):</strong> Extracts base input, output, cached-read, and context-tier rates from official provider docs and updates the centralized TypeScript catalog.</li>
+      <li><strong>Systems Review (<a href="/about#elena-rostova">Elena Rostova, Ph.D.</a>):</strong> Audits KV-cache memory equations, quantization byte-per-parameter assumptions, and worked arithmetic examples.</li>
+      <li><strong>Timestamp &amp; Changelog Discipline:</strong> Every updated calculator displays a visible verification date (currently <strong>{SITE_UPDATED_DISPLAY}</strong>) synchronized with structured <code>dateModified</code> metadata and <code>sitemap.xml</code>.</li>
+      <li><strong>Browser-Local Privacy:</strong> All calculator inputs execute 100% client-side; prompts, token volumes, and unit-economics models are never transmitted to any server.</li>
+    </ol>
+
+    <h2>3. Independence &amp; Disclosure</h2>
+    <p>
+      Model rankings, cost-per-million calculations, and GPU break-even thresholds are strictly deterministic. Providers and cloud GPU marketplaces cannot pay to alter default calculator assumptions, model sort orders, or editorial conclusions. If future partner or affiliate links are enabled, they will be clearly labeled in compliance with FTC disclosure guidelines.
+    </p>
+
+    <h2>4. Corrections &amp; Pricing Drift Reports</h2>
+    <p>
+      Cloud AI pricing tiers evolve rapidly. If you spot a provider price change, context-tier threshold update, or formula edge case, please notify us via our <a href="/contact">Contact form</a> or email <a href="mailto:hello@aicalc.xyz">hello@aicalc.xyz</a>. Verified corrections are typically deployed within 24–48 hours.
+    </p>
+  </article>
+</BaseLayout>
