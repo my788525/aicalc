@@ -30,16 +30,10 @@ export function authorPersonSchema() {
 
 export function reviewerPersonSchema() {
   return {
-    '@type': 'Person',
-    name: 'Elena Rostova, Ph.D.',
-    jobTitle: 'Staff ML Systems & Quantization Reviewer',
-    url: 'https://aicalc.xyz/about#elena-rostova',
-    knowsAbout: [
-      'Transformer KV Cache Sizing',
-      'FP8 & INT4 Model Quantization',
-      'vLLM Continuous Batching Throughput'
-    ],
-    worksFor: {
+    '@type': 'Organization',
+    name: 'AICalc Editorial Team',
+    url: 'https://aicalc.xyz/about#editorial-team',
+    parentOrganization: {
       '@type': 'Organization',
       name: 'AICalc.xyz',
       url: 'https://aicalc.xyz'
