@@ -3,3 +3,8 @@
 /gpu-breakeven-calculator /calculators/gpu-vs-api-breakeven 301
 /multimodal-cost-calculator /calculators/ai-media-cost 301
 /llm-cost-calculator / 301
+/compare/gpt-4o-vs-claude-3-7-sonnet /compare/claude-3-7-sonnet-vs-gpt-4o 301
+/compare/gpt-4o-vs-gemini-2-0-flash /compare/gemini-2-0-flash-vs-gpt-4o 301
+/compare/gpt-4o-vs-deepseek-v3 /compare/deepseek-v3-vs-gpt-4o 301
+/compare/o3-mini-vs-deepseek-r1 /compare/deepseek-r1-vs-o3-mini 301
+/compare/llama-3-3-70b-vs-gpt-4o /compare/gpt-4o-vs-llama-3-3-70b 301

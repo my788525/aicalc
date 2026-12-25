@@ -140,16 +140,16 @@ export const MODELS: AIModel[] = [
 ];
 
 export const FLAGSHIP_COMPARE_SLUGS = [
-  'gpt-4o-vs-claude-3-7-sonnet',
+  'claude-3-7-sonnet-vs-gpt-4o',
   'claude-3-7-sonnet-vs-deepseek-r1',
-  'gpt-4o-vs-gemini-2-0-flash',
+  'gemini-2-0-flash-vs-gpt-4o',
   'deepseek-v3-vs-gpt-4o-mini',
-  'gpt-4o-vs-deepseek-v3',
+  'deepseek-v3-vs-gpt-4o',
   'claude-3-7-sonnet-vs-gemini-2-5-pro',
-  'o3-mini-vs-deepseek-r1',
+  'deepseek-r1-vs-o3-mini',
   'gemini-2-0-flash-vs-gpt-4o-mini',
   'claude-3-5-haiku-vs-gpt-4o-mini',
-  'llama-3-3-70b-vs-gpt-4o'
+  'gpt-4o-vs-llama-3-3-70b'
 ] as const;
 
 export function getModelById(id: string): AIModel | undefined {
